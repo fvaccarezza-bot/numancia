@@ -284,21 +284,23 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .hitos-v .halo.on{animation:halo 1.6s ease-out infinite}
 @keyframes halo{from{scale:1;opacity:.7}to{scale:3.2;opacity:0}}
 /* flechazo: la diana se sacude cuando la línea llega al objetivo */
-.hitos-v .isla.pum,.hitos-v.listo .isla.pum{animation:pum .7s cubic-bezier(.3,1.6,.5,1),flota 5s ease-in-out .9s infinite alternate}
+.hitos-v .isla.pum,.hitos-v.listo .isla.pum{animation:pum .7s cubic-bezier(.3,1.6,.5,1),flota var(--fd) ease-in-out .9s infinite}
 @keyframes pum{0%{rotate:0deg}25%{rotate:-3deg}55%{rotate:2deg}80%{rotate:-1deg}100%{rotate:0deg}}
-/* ya armadas, las islas flotan apenas, cada una a su ritmo */
-.hitos-v.listo .isla{animation:flota 5s ease-in-out infinite alternate}
-.hitos-v.listo .isla:nth-of-type(2){animation-delay:.3s}.hitos-v.listo .isla:nth-of-type(3){animation-delay:.6s}
-.hitos-v.listo .isla:nth-of-type(4){animation-delay:.9s}.hitos-v.listo .isla:nth-of-type(5){animation-delay:1.2s}
-@keyframes flota{to{transform:translateY(-7px)}}
+/* ya armadas, las islas flotan cada una a su ritmo: distinta duración, altura, deriva lateral y balanceo,
+   con un recorrido de tres puntos (no solo sube y baja), así no se ven sincronizadas */
+.hitos-v .isla:nth-of-type(1),.hitos-v .sombra:nth-of-type(1){--fd:5.8s;--fdel:0s;--fa:9px;--fx1:2px;--fx2:-1.5px;--fr:1.2deg}
+.hitos-v .isla:nth-of-type(2),.hitos-v .sombra:nth-of-type(2){--fd:4.3s;--fdel:0.7s;--fa:6px;--fx1:-2.5px;--fx2:1px;--fr:-1.6deg}
+.hitos-v .isla:nth-of-type(3),.hitos-v .sombra:nth-of-type(3){--fd:6.7s;--fdel:0.2s;--fa:11px;--fx1:1.5px;--fx2:2px;--fr:0.8deg}
+.hitos-v .isla:nth-of-type(4),.hitos-v .sombra:nth-of-type(4){--fd:5.1s;--fdel:1.1s;--fa:7px;--fx1:-1px;--fx2:-2.5px;--fr:-1.1deg}
+.hitos-v .isla:nth-of-type(5),.hitos-v .sombra:nth-of-type(5){--fd:4.7s;--fdel:0.45s;--fa:8px;--fx1:2.5px;--fx2:-1px;--fr:1.5deg}
+.hitos-v.listo .isla{animation:flota var(--fd) ease-in-out var(--fdel) infinite}
+@keyframes flota{0%,100%{transform:none}35%{transform:translate(var(--fx1),calc(var(--fa)*-1)) rotate(var(--fr))}70%{transform:translate(var(--fx2),calc(var(--fa)*-.4)) rotate(calc(var(--fr)*-.7))}}
 /* sombra en el piso bajo cada isla: se achica y aclara cuando la isla sube, así se lee que flota */
 .hitos-v .sombra{position:absolute;width:190px;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(29,29,27,.16),rgba(29,29,27,0));opacity:var(--o,1);scale:calc(.6 + var(--e,1)*.4)}
 .hitos-v .sombra:nth-of-type(1){left:10px;top:524px}.hitos-v .sombra:nth-of-type(2){left:257.5px;top:504px}.hitos-v .sombra:nth-of-type(3){left:505px;top:484px}
 .hitos-v .sombra:nth-of-type(4){left:752.5px;top:464px}.hitos-v .sombra:nth-of-type(5){left:1000px;top:444px}
-.hitos-v.listo .sombra{animation:sombra 5s ease-in-out infinite alternate}
-.hitos-v.listo .sombra:nth-of-type(2){animation-delay:.3s}.hitos-v.listo .sombra:nth-of-type(3){animation-delay:.6s}
-.hitos-v.listo .sombra:nth-of-type(4){animation-delay:.9s}.hitos-v.listo .sombra:nth-of-type(5){animation-delay:1.2s}
-@keyframes sombra{to{transform:scale(.82);opacity:.6}}
+.hitos-v.listo .sombra{animation:sombra var(--fd) ease-in-out var(--fdel) infinite}
+@keyframes sombra{0%,100%{transform:none;opacity:1}35%{transform:translateX(var(--fx1)) scale(.8);opacity:.55}70%{transform:translateX(var(--fx2)) scale(.92);opacity:.85}}
 
 /* hover (ya armadas): la isla crece apenas, su rótulo se marca en violeta y su punto se agranda; la sombra se achica como si subiera */
 @media (hover:hover){
@@ -337,36 +339,39 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 
 /* ---------- CITA ---------- */
 .cita{height:632px;--bg:var(--amarillo-fade);overflow:visible clip;z-index:1}
-.cita blockquote{left:182px;top:196px;width:1076px;text-align:center}
-.cita figcaption{left:0;right:0;top:506px;text-align:center;font:400 15px/1.3 var(--mono)}
+.cita blockquote{left:182px;top:176px;width:1076px;text-align:center}
+.cita figcaption{left:0;right:0;top:436px;text-align:center;font:400 12px/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase}
 
 /* ---------- ÁREAS ---------- */
-.areas{height:964px;overflow:visible clip}
-.areas h2{left:120px;top:118px;width:900px}
+/* sin título: los pilares suben y pisan la franja de la cita, igual que las tarjetas de Filosofía desde arriba */
+.areas{height:700px;overflow:clip visible;z-index:4}
 /* tarjetas de Figma (588×627): pintura a color pleno arriba y velo con el mismo color saturado de las puertas de contacto
    (#86c5a0 / #be88da), que pasa de casi transparente a sólido donde va el texto */
-.area{position:absolute;top:227px;width:588px;height:627px;overflow:hidden;border-radius:4px}
-.area.vivir{left:118px;--c:134,197,160;--v1:38%;--v2:62%;background:var(--agua30)}
-.area.producir{left:795px;--c:190,136,218;--v1:38%;--v2:62%;background:var(--violeta30)}
+/* marco de papel como las tarjetas de Filosofía: el .area es el papel con sombra y el .lienzo (16px adentro) recorta la pintura */
+.area{position:absolute;top:-80px;width:588px;height:627px;background:var(--papel);
+  box-shadow:2px 10px 18px rgba(28,28,26,.14),0 1px 2px rgba(28,28,26,.15)}
+.area .lienzo{position:absolute;inset:16px;overflow:hidden;background:var(--fondo-pilar)}
+.area.vivir{left:118px;--c:134,197,160;--v1:38%;--v2:62%;--fondo-pilar:var(--agua30)}
+.area.producir{left:795px;--c:190,136,218;--v1:38%;--v2:62%;--fondo-pilar:var(--violeta30)}
 .area .foto{position:absolute;max-width:none;pointer-events:none;object-fit:cover}
-.area.vivir .foto{left:0;top:-219px;width:684px;height:848px}
-.area.producir .foto{left:-10px;top:-283px;width:607px;height:910px}
-.area .velo{position:absolute;left:0;top:-99px;width:100%;height:726px;
+.area.vivir .foto{left:-16px;top:-235px;width:684px;height:848px}
+.area.producir .foto{left:-26px;top:-299px;width:607px;height:910px}
+.area .velo{position:absolute;left:0;top:-115px;width:100%;height:726px;
   background:linear-gradient(rgba(var(--c),.1) 0%,rgba(var(--c),.2) var(--v1),rgba(var(--c),.92) var(--v2),rgb(var(--c)) 100%)}
-.area h3{position:absolute;left:40px;top:373px;width:400px;color:var(--tinta)}
-.area .sub22{position:absolute;left:40px;top:429px;white-space:nowrap}
-.area .ejemplos{position:absolute;left:40px;top:511px;width:508px;display:flex;flex-wrap:wrap;gap:8px}
+.area h3{position:absolute;left:24px;top:345px;width:400px;color:var(--tinta)}
+.area .sub22{position:absolute;left:24px;top:401px;white-space:nowrap}
+.area .ejemplos{position:absolute;left:24px;top:483px;width:508px;display:flex;flex-wrap:wrap;gap:8px}
 .area .ejemplos .tag{background:var(--papel);letter-spacing:.08em}
-/* hover (solo con mouse; en táctil queda todo visible): el texto se va y el velo se aclara, dejando ver un poco más la pintura */
+/* hover: el mismo relieve que Filosofía y Más allá (luz arriba/izquierda, sombra abajo/derecha, leve crecimiento,
+   inclinación mínima hacia el mouse con --rx/--ry) y un zoom leve de la pintura dentro del marco.
+   Selector con más peso que .js .rv, por eso repite la transición del reveal */
+.areas div.area{transition:opacity 1.1s var(--ease) var(--d,0s),translate 1.1s var(--ease) var(--d,0s),box-shadow .7s var(--ease),transform .7s var(--ease)}
+.area .foto{transition:scale 1.2s var(--ease)}
 @media (hover:hover){
-  .area .foto{transition:scale 1.6s var(--ease)}
-  .area .velo{transition:opacity .8s var(--ease)}
-  .area :is(h3,.sub22,.ejemplos){transition:opacity .5s var(--ease),translate .7s var(--ease)}
-  .area:hover .foto{scale:1.04}
-  .area:hover .velo{opacity:.35}
-  .area:hover :is(h3,.sub22,.ejemplos){opacity:0;translate:0 12px}
-  .area:hover .sub22{transition-delay:.04s}
-  .area:hover .ejemplos{transition-delay:.08s}
+  .areas div.area:hover{z-index:2;transform:perspective(1600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.012);
+    box-shadow:-6px -6px 16px rgba(255,255,255,.85),10px 18px 34px rgba(29,29,27,.16),2px 4px 8px rgba(29,29,27,.1),
+      inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(29,29,27,.06)}
+  .areas div.area:hover .foto{scale:1.04}
 }
 
 /* ---------- MÁS ALLÁ ---------- */
@@ -450,7 +455,7 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .equipo .tarjetas{position:absolute;left:598px;top:230px;display:grid;grid-template-columns:repeat(4,186px);gap:12px;list-style:none}
 .miembro{background:#fff;padding:8px 8px 24px;filter:drop-shadow(2px 9px 8px rgba(28,28,26,.14)) drop-shadow(0 1px 1px rgba(28,28,26,.15));transition:translate .5s var(--ease)}
 /* mazo: las tarjetas arrancan apiladas sobre la primera, apenas corridas y giradas.
-   Al pasar el mouse se despliegan hacia la derecha, una sola vez (JS agrega .abiertas y no la saca) */
+   Al entrar en pantalla con el scroll se despliegan hacia la derecha, una sola vez (JS agrega .abiertas y no la saca) */
 .tarjetas .miembro{position:relative;z-index:calc(10 - var(--n));
   transform:translateX(calc(var(--n)*-186px)) rotate(var(--g));
   transition:transform calc(1.1s + var(--n)*.15s) cubic-bezier(.33,0,.15,1) calc(var(--n)*30ms),translate .5s var(--ease);will-change:transform}
@@ -459,7 +464,16 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .tarjetas .miembro:nth-child(3){--n:2;--g:-3deg}
 .tarjetas .miembro:nth-child(4){--n:3;--g:3.5deg}
 .tarjetas.abiertas .miembro{transform:none}
-.tarjetas.abiertas .miembro:hover{translate:0 -6px}
+/* hover (ya desplegadas): el mismo relieve que el resto de las tarjetas: luz arriba/izquierda, sombra abajo/derecha,
+   leve crecimiento e inclinación mínima hacia el mouse (--rx/--ry). La sombra va con drop-shadow como la de reposo.
+   Selector con más peso que .js .tarjetas .miembro.rv para que use esta transición y no la del abanico */
+@media (hover:hover){
+  .equipo .tarjetas.abiertas li.miembro:hover{z-index:20;
+    transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.03);
+    filter:drop-shadow(-5px -5px 10px rgba(255,255,255,.8)) drop-shadow(8px 14px 18px rgba(29,29,27,.18)) drop-shadow(2px 3px 4px rgba(29,29,27,.1));
+    box-shadow:inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(29,29,27,.06);
+    transition:transform .7s var(--ease),filter .7s var(--ease),box-shadow .7s var(--ease)}
+}
 @media (prefers-reduced-motion:reduce){.tarjetas .miembro{transform:none;transition:none}}
 .miembro .foto{height:190px;overflow:hidden;background:var(--c)}
 .miembro .foto img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:scale .8s var(--ease)}
@@ -878,20 +892,23 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
 
 <!-- ÁREAS -->
 <section class="areas" id="areas">
-  <h2 class="abs display d64"><span class="mark">Pilares</span> de inversión</h2>
   <div class="area vivir">
-    <img class="foto" src="img/pilar-vivir.jpg" alt="Mesa junto a una ventana con aloe, frutas y una tablet que muestra un ritmo cardíaco">
-    <div class="velo"></div>
-    <h3 class="display d36">Vivir mejor</h3>
-    <p class="sub22">Tecnologías que<br>mejoran la salud y el bienestar</p>
-    <div class="ejemplos"><span class="tag">Terapias</span><span class="tag">Tratamiento de heridas</span><span class="tag">Diagnóstico temprano</span><span class="tag">Alimentos más sanos</span><span class="tag">Dispositivos médicos</span></div>
+    <div class="lienzo">
+      <img class="foto" src="img/pilar-vivir.jpg" alt="Mesa junto a una ventana con aloe, frutas y una tablet que muestra un ritmo cardíaco">
+      <div class="velo"></div>
+      <h3 class="display d36">Vivir mejor</h3>
+      <p class="sub22">Tecnologías que<br>mejoran la salud y el bienestar</p>
+      <div class="ejemplos"><span class="tag">Terapias</span><span class="tag">Tratamiento de heridas</span><span class="tag">Diagnóstico temprano</span><span class="tag">Alimentos más sanos</span><span class="tag">Dispositivos médicos</span></div>
+    </div>
   </div>
   <div class="area producir">
-    <img class="foto" src="img/pilar-producir.jpg" alt="Paisaje con campos, un dron, paneles solares, un lago y un barco en el mar">
-    <div class="velo"></div>
-    <h3 class="display d36">Producir mejor</h3>
-    <p class="sub22">Tecnologías que<br>aprovechan mejor los recursos naturales</p>
-    <div class="ejemplos"><span class="tag">Cultivos más resistentes</span><span class="tag">Pesca eficiente</span><span class="tag">Minería de menor impacto</span><span class="tag">Insumos con valor agregado</span></div>
+    <div class="lienzo">
+      <img class="foto" src="img/pilar-producir.jpg" alt="Paisaje con campos, un dron, paneles solares, un lago y un barco en el mar">
+      <div class="velo"></div>
+      <h3 class="display d36">Producir mejor</h3>
+      <p class="sub22">Tecnologías que<br>aprovechan mejor los recursos naturales</p>
+      <div class="ejemplos"><span class="tag">Cultivos más resistentes</span><span class="tag">Pesca eficiente</span><span class="tag">Minería de menor impacto</span><span class="tag">Insumos con valor agregado</span></div>
+    </div>
   </div>
 </section>
 
@@ -1070,7 +1087,8 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
 
   /* ---------- equipo: el mazo se despliega la primera vez que se pasa el mouse ---------- */
   const mazo=$('.equipo .tarjetas');
-  if(mazo)mazo.addEventListener('pointerenter',()=>mazo.classList.add('abiertas'),{once:true});
+  /* el mazo se despliega solo al llegar con el scroll (una vez) */
+  if(mazo){const ioM=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>mazo.classList.add('abiertas'),250);ioM.disconnect()}},{threshold:.5});ioM.observe(mazo)}
 
   /* ---------- parallax ---------- */
   const para=[[$('.cita .bg'),.08]].filter(p=>p[0]);
@@ -1107,7 +1125,7 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
   addEventListener('scroll',espiar,{passive:true});espiar();
 
   /* ---------- celdas de Más allá, filas de Objetivos y tarjetas de Filosofía: inclinación mínima hacia el mouse mientras están levantadas ---------- */
-  if(matchMedia("(hover:hover)").matches)$$(".mas .grilla>div,.objetivos .fila,.filosofia .copia").forEach(c=>{
+  if(matchMedia("(hover:hover)").matches)$$(".mas .grilla>div,.objetivos .fila,.filosofia .copia,.areas .area,.tarjetas .miembro").forEach(c=>{
     c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect();
       const dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
       c.style.setProperty("--ry",(dx*3).toFixed(2)+"deg");c.style.setProperty("--rx",(-dy*3).toFixed(2)+"deg")});
