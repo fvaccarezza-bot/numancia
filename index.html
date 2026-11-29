@@ -69,8 +69,9 @@ section{position:relative}
 
 /* resaltador tipo marcador detrás de la última línea */
 /* el color del subrayado se puede cambiar por sección con --m */
-.tesis .mark,.filosofia .mark,.mas .mark{--m:var(--amarillo)}
-.mark{background:linear-gradient(transparent 55%,var(--m,var(--agua)) 55%,var(--m,var(--agua)) 92%,transparent 92%) no-repeat 0 0/100% 100%;padding:0 .12em;margin:0 -.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* todas las rayas resaltadoras van en amarillo, salvo la de Cómo trabajamos (fondo oscuro), en violeta */
+.proceso .mark{--m:var(--violeta)}
+.mark{background:linear-gradient(transparent 55%,var(--m,var(--amarillo)) 55%,var(--m,var(--amarillo)) 92%,transparent 92%) no-repeat 0 0/100% 100%;padding:0 .12em;margin:0 -.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
 /* tags tipo sticker */
 .tag{display:inline-flex;align-items:center;gap:.6em;padding:6px 10px;font:400 12px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tinta);
@@ -215,14 +216,19 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .abanico i:nth-child(2){--a:-9deg;background:color-mix(in srgb,var(--amarillo60) 50%,transparent)}
 /* capas translúcidas con blur de lo que queda detrás */
 .abanico i{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.tesis{height:600px;--bg:var(--agua-fade);z-index:3;
-}
+.tesis{height:600px;--bg:var(--agua-fade);z-index:1;
+  /* casi pin: al llegar al medio de la pantalla la franja verde sigue subiendo, pero mucho más lenta (--deriva, por JS)
+     y Objetivos sube a velocidad normal y la tapa */
+  position:sticky;top:max(0px,calc((100vh / var(--z) - 600px) / 2));translate:0 var(--deriva,0px)}
 .tesis .copy{left:50%;top:50%;width:1100px;transform:translate(-50%,-50%);text-align:center}
 .tesis h2{width:max-content;margin:24px auto 0}
 .tesis p{max-width:780px;font-size:16px;margin:12px auto 0;text-wrap:pretty}
 
 /* ---------- DOS OBJETIVOS ---------- */
-.objetivos{height:1270px;overflow:visible clip;z-index:2}
+.objetivos{height:1270px;overflow:visible;z-index:2;--bg:linear-gradient(var(--papel),var(--papel))}
+/* sombra en el filo de arriba, a todo el ancho, como las tarjetas en hover: se nota que la hoja pasa por encima de la franja verde */
+.objetivos::after{content:"";position:absolute;left:calc(-1*var(--sangre));right:calc(-1*var(--sangre));bottom:100%;height:26px;pointer-events:none;
+  background:linear-gradient(to top,rgba(29,29,27,.13),rgba(29,29,27,.04) 40%,rgba(29,29,27,0))}
 /* dos filas con la misma grilla que "Más allá": sin borde exterior, filetes finos solo entre celdas y de alto completo */
 .objetivos .filas{left:96px;top:140px;width:1248px}
 /* filetes en una capa propia (no son bordes de las filas): quedan quietos y la fila que se levanta pasa por encima.
@@ -233,7 +239,7 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .objetivos .fila{display:grid;grid-template-columns:1fr 444px 194px;height:220px}
 .objetivos .fila>*{padding:0 24px;display:flex;flex-direction:column;justify-content:center}
 .objetivos .fila>*+*{padding-left:32px;border-left:1px solid transparent;transition:border-color .7s var(--ease)}
-.objetivos .num{font-size:112px;line-height:.8;letter-spacing:-.04em;align-items:flex-end;text-align:right}
+.objetivos .num{font-size:112px;line-height:.8;letter-spacing:-.04em;align-items:flex-start;text-align:left}
 /* ilustración pintada (Figma) arriba del número */
 .objetivos .fila.a .num{color:var(--agua)}
 .objetivos .fila.b .num{color:var(--violeta60)}
@@ -242,6 +248,9 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .objetivos .fila ul{list-style:none;display:grid;align-content:center;gap:10px}
 .objetivos li{display:flex;align-items:center;gap:16px;font:400 12px/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
 .objetivos li::before{content:"";width:20px;height:2px;background:var(--violeta);flex:none}
+/* la rayita de cada ítem toma el color del número de su fila */
+.objetivos .fila.a li::before{background:var(--agua)}
+.objetivos .fila.b li::before{background:var(--violeta60)}
 /* hover: el mismo relieve que las celdas de Más allá (luz arriba/izquierda, sombra abajo/derecha, leve crecimiento e
    inclinación mínima hacia el mouse). La transición repite la del reveal (.rv) porque esta regla la pisa */
 .objetivos .filas>.fila{position:relative;transition:opacity 1.1s var(--ease) var(--d,0s),translate 1.1s var(--ease) var(--d,0s),
@@ -344,7 +353,7 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 
 /* ---------- ÁREAS ---------- */
 /* sin título: los pilares suben y pisan la franja de la cita, igual que las tarjetas de Filosofía desde arriba */
-.areas{height:700px;overflow:clip visible;z-index:4}
+.areas{height:700px;overflow:visible;z-index:4}
 /* tarjetas de Figma (588×627): pintura a color pleno arriba y velo con el mismo color saturado de las puertas de contacto
    (#86c5a0 / #be88da), que pasa de casi transparente a sólido donde va el texto */
 /* marco de papel como las tarjetas de Filosofía: el .area es el papel con sombra y el .lienzo (16px adentro) recorta la pintura */
@@ -422,23 +431,36 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .cifras span{display:block;margin-top:4px;font:400 15px/1.5 var(--mono);text-transform:uppercase}
 
 /* ---------- CÓMO TRABAJAMOS ---------- */
-.proceso{height:590px;--bg:var(--amarillo-fade)}
+/* sección oscura que corta el ritmo de franjas amarillas: cinco pasos estáticos en grilla, con los números grandes
+   del mismo lenguaje que el 01 / 02 de Objetivos (el 05, la meta, en verde) y un hover propio tipo tecla que se hunde
+   (sin escala: sobre fondo oscuro la escala desenfoca el texto claro) */
+.proceso{height:760px;--bg:linear-gradient(var(--tinta),var(--tinta))}
 .proceso .tag{left:120px;top:95px}
-.proceso h2{left:120px;top:150px;width:1000px}
-/* timeline atada al scroll: la línea se llena y cada paso se "enciende" cuando la línea lo alcanza */
-.proceso .linea{left:120px;top:324px;width:999px;height:3px;background:rgba(29,29,27,.14)}
-.proceso .linea b{position:absolute;inset:0;background:var(--tinta);transform-origin:0 50%;scale:var(--prog,0) 1}
-.paso{position:absolute;top:306px;width:221px}
-.paso i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3px solid rgba(29,29,27,.2);background:var(--papel);color:rgba(29,29,27,.45);
-  font:400 15px/1 var(--mono);font-style:normal;transition:background .5s var(--ease),border-color .5s var(--ease),color .5s var(--ease),scale .5s var(--ease)}
-.paso h3,.paso p{opacity:.35;transition:opacity .6s var(--ease)}
-.paso h3{margin-top:24px}
-.paso p{margin-top:16px}
-.paso.hecho i{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
-.paso.actual i{scale:1.15;background:var(--amarillo);color:var(--tinta)}
-.paso.hecho h3,.paso.hecho p{opacity:1}
-/* el 5 es la meta: queda en amarillo */
-.paso.meta.hecho i{scale:1.15;background:var(--amarillo);border-color:var(--tinta);color:var(--tinta)}
+.proceso h2{left:120px;top:150px;width:1000px;color:var(--papel)}
+.proceso .pasos{left:96px;top:304px;width:1248px;z-index:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.proceso .pasos::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,transparent calc(20% - .5px),rgba(250,248,243,.14) calc(20% - .5px),rgba(250,248,243,.14) calc(20% + .5px),transparent calc(20% + .5px),transparent calc(40% - .5px),rgba(250,248,243,.14) calc(40% - .5px),rgba(250,248,243,.14) calc(40% + .5px),transparent calc(40% + .5px),transparent calc(60% - .5px),rgba(250,248,243,.14) calc(60% - .5px),rgba(250,248,243,.14) calc(60% + .5px),transparent calc(60% + .5px),transparent calc(80% - .5px),rgba(250,248,243,.14) calc(80% - .5px),rgba(250,248,243,.14) calc(80% + .5px),transparent calc(80% + .5px))}
+.paso{position:relative;padding:40px 24px 28px}
+.paso .n{display:block;font-size:112px;line-height:.8;letter-spacing:-.04em;color:var(--papel)}
+.paso.meta .n,.paso.meta h3{color:var(--amarillo)}
+/* cascada al llegar con el scroll (JS agrega .in a .pasos una vez): cada columna entra 0.16s después de la anterior,
+   el número primero y el texto detrás; el 05, la meta, cierra con un pequeño rebote */
+.paso:nth-child(2){--i:1}.paso:nth-child(3){--i:2}.paso:nth-child(4){--i:3}.paso:nth-child(5){--i:4}
+.js .pasos .paso>*{transition:opacity .8s var(--ease),translate 1s var(--ease);transition-delay:calc(var(--i,0)*.16s + var(--k,0s))}
+.js .pasos .paso>h3{--k:.12s}.js .pasos .paso>p{--k:.2s}
+.js .pasos:not(.in) .paso>*{opacity:0;translate:0 36px}
+.js .pasos.in .paso.meta .n{animation:meta .9s cubic-bezier(.3,1.6,.5,1) calc(4*.16s + .25s) backwards}
+@keyframes meta{from{scale:.6;opacity:0}}
+.paso.meta .n{transform-origin:0 80%}
+.paso h3{margin-top:36px;color:var(--papel)}
+.paso p{margin-top:12px;color:rgba(250,248,243,.68)}
+/* hover tipo tecla: la columna se hunde, sombra interior arriba/izquierda y filo apenas claro abajo/derecha. Bajada suave */
+.proceso div.paso{transition:opacity 1.1s var(--ease) var(--d,0s),translate 1.1s var(--ease) var(--d,0s),
+  box-shadow .7s var(--ease),background-color .7s var(--ease),transform .7s var(--ease)}
+@media (hover:hover){
+  .proceso div.paso:hover{background-color:#191918;transform:translateY(2px);
+    box-shadow:inset 3px 4px 10px rgba(0,0,0,.55),inset 1px 1px 0 rgba(0,0,0,.5),inset -1px -1px 0 rgba(250,248,243,.06)}
+}
 
 /* ---------- EQUIPO ---------- */
 .equipo{height:780px;overflow:visible clip}
@@ -509,7 +531,12 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .puerta:hover .flecha,.puerta:focus-visible .flecha{scale:1.35;background:var(--c);color:var(--tinta)}
 
 /* ---------- FOOTER ---------- */
-.footer{position:relative;background:var(--tinta);color:var(--papel);overflow:hidden}
+.footer{position:relative;background:var(--tinta);color:var(--papel);overflow:hidden;
+  /* telón: queda quieto abajo, detrás de Contacto, y Contacto sube y lo destapa (--telon, por JS; nunca asoma por encima de Contacto) */
+  z-index:0;translate:0 var(--telon,0px)}
+.contacto{z-index:1}
+.contacto::after{content:"";position:absolute;left:calc(-1*var(--sangre));right:calc(-1*var(--sangre));top:100%;height:26px;pointer-events:none;
+  background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.1) 40%,rgba(0,0,0,0))}
 .footer>*{position:relative}
 .pie-links{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:48px;padding:104px 120px 80px}
 .pie-links h4{margin-bottom:22px;font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(250,248,243,.45)}
@@ -713,7 +740,7 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
 <!-- MENÚ LATERAL -->
 <header class="riel">
   <button class="riel-menu" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span></button>
-  <nav class="riel-links" aria-label="Secciones"><a href="#fondo">El fondo</a><a href="#como-invertimos">Cómo invertimos</a><a href="#areas">Áreas</a><a href="#proceso">Proceso</a><a href="#contacto">Contacto</a></nav>
+  <nav class="riel-links" aria-label="Secciones"><a href="#fondo">El fondo</a><a href="#como-invertimos">Cómo invertimos</a><a href="#areas">Pilares</a><a href="#proceso">Proceso</a><a href="#contacto">Contacto</a></nav>
   <a hidden class="btn solid chico riel-cta" href="#contacto"><span class="t"><span>Presentar un proyecto</span></span></a>
   <a class="riel-logo display" href="#top">numancia</a>
 </header>
@@ -722,7 +749,7 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
   <ol>
     <li><a href="#fondo"><i>01</i><span>El fondo</span><b>→</b></a></li>
     <li><a href="#como-invertimos"><i>02</i><span>Cómo invertimos</span><b>→</b></a></li>
-    <li><a href="#areas"><i>03</i><span>Áreas</span><b>→</b></a></li>
+    <li><a href="#areas"><i>03</i><span>Pilares</span><b>→</b></a></li>
     <li><a href="#equipo"><i>04</i><span>Equipo</span><b>→</b></a></li>
     <li><a href="#contacto"><i>05</i><span>Contacto</span><b>→</b></a></li>
   </ol>
@@ -810,7 +837,7 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
 </section>
 
 <!-- DOS OBJETIVOS -->
-<section class="objetivos" id="como-invertimos">
+<section class="objetivos bleed" id="como-invertimos">
   <span class="tag abs" style="left:120px;top:74px"><b>#2</b>· dos objetivos en paralelo</span>
 
   <div class="abs filas">
@@ -891,7 +918,9 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
 </section>
 
 <!-- ÁREAS -->
-<section class="areas" id="areas">
+<section class="areas">
+  <!-- ancla de "Pilares": un poco arriba de las tarjetas, que suben 80px sobre la cita -->
+  <span class="abs" id="areas" style="top:-180px" aria-hidden="true"></span>
   <div class="area vivir">
     <div class="lienzo">
       <img class="foto" src="img/pilar-vivir.jpg" alt="Mesa junto a una ventana con aloe, frutas y una tablet que muestra un ritmo cardíaco">
@@ -950,12 +979,13 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
 <section class="proceso bleed" id="proceso">
   <span class="tag abs"><b>#7</b>· Cómo trabajamos</span>
   <h2 class="abs display d64">De la primera charla<br><span class="mark">a la siguiente ronda.</span></h2>
-  <div class="abs linea"><b></b></div>
-  <div class="paso" style="left:120px"><i>1</i><h3 class="display d24">Contacto</h3><p class="body16">Una charla para entender el problema. No hace falta un plan de negocios.</p></div>
-  <div class="paso" style="left:365px"><i>2</i><h3 class="display d24">Evaluación</h3><p class="body16">Científicos revisan los datos; en paralelo, el mercado. Devolvemos lo que vimos.</p></div>
-  <div class="paso" style="left:610px"><i>3</i><h3 class="display d24">Estructura</h3><p class="body16">Hitos para los dos objetivos y el instrumento adecuado.</p></div>
-  <div class="paso" style="left:854px"><i>4</i><h3 class="display d24">Ejecución</h3><p class="body16">Capital contra hitos, con asesores, red y fondos no dilutivos.</p></div>
-  <div class="paso meta" style="left:1099px"><i>5</i><h3 class="display d24">Siguiente etapa</h3><p class="body16">Lista para una ronda, una licencia o una alianza.</p></div>
+  <div class="abs pasos">
+    <div class="paso"><span class="n display">01</span><h3 class="display d24">Contacto</h3><p class="body16">Una charla para entender el problema. No hace falta un plan de negocios.</p></div>
+    <div class="paso"><span class="n display">02</span><h3 class="display d24">Evaluación</h3><p class="body16">Científicos revisan los datos; en paralelo, el mercado. Devolvemos lo que vimos.</p></div>
+    <div class="paso"><span class="n display">03</span><h3 class="display d24">Estructura</h3><p class="body16">Hitos para los dos objetivos y el instrumento adecuado.</p></div>
+    <div class="paso"><span class="n display">04</span><h3 class="display d24">Ejecución</h3><p class="body16">Capital contra hitos, con asesores, red y fondos no dilutivos.</p></div>
+    <div class="paso meta"><span class="n display">05</span><h3 class="display d24">Siguiente etapa</h3><p class="body16">Lista para una ronda, una licencia o una alianza.</p></div>
+  </div>
 </section>
 
 <!-- EQUIPO -->
@@ -1011,7 +1041,7 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
       <ul>
         <li><a href="#fondo">El fondo</a></li>
         <li><a href="#como-invertimos">Cómo invertimos</a></li>
-        <li><a href="#areas">Áreas</a></li>
+        <li><a href="#areas">Pilares</a></li>
         <li><a href="#proceso">Proceso</a></li>
         <li><a href="#equipo">Equipo</a></li>
         <li><a href="#contacto">Contacto</a></li>
@@ -1060,6 +1090,10 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
     const cortar=e=>{if(!document.documentElement.matches('.cargando,.abierto')){lenis.stop();lenis.start()}};
     addEventListener('keydown',cortar);addEventListener('pointerdown',cortar);
   }
+  /* #top apunta al hero, que es sticky: el ancla calcula su posición actual (no el 0) y no se mueve.
+     Los links a #top van directo al principio */
+  document.addEventListener('click',e=>{const l=e.target.closest('a[href="#top"]');if(!l)return;e.preventDefault();e.stopPropagation();
+    lenis?lenis.scrollTo(0,{duration:1.6,easing:t=>t===1?1:1-Math.pow(2,-10*t)}):scrollTo({top:0,behavior:quieto?'auto':'smooth'})},true);
 
   /* ---------- hero que se va: la sección siguiente lo pisa ---------- */
   const hero=$('.hero');
@@ -1131,19 +1165,6 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
       c.style.setProperty("--ry",(dx*3).toFixed(2)+"deg");c.style.setProperty("--rx",(-dy*3).toFixed(2)+"deg")});
     c.addEventListener("mouseleave",()=>{c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")})});
 
-  /* ---------- timeline del proceso ---------- */
-  const linea=$('.proceso .linea'),pasos=$$('.paso');
-  if(linea){
-    const avanzar=()=>{
-      const y=linea.getBoundingClientRect().top;
-      const prog=quieto?1:Math.min(1,Math.max(0,(innerHeight*.85-y)/(innerHeight*.35)));
-      linea.style.setProperty('--prog',prog);
-      let ult=-1;pasos.forEach((p,i)=>{const ok=prog*999>=p.offsetLeft-120+20;p.classList.toggle('hecho',ok);if(ok)ult=i});
-      pasos.forEach((p,i)=>p.classList.toggle('actual',i===ult&&prog<1));
-      linea.parentElement.classList.toggle('fin',prog>=1);
-    };
-    addEventListener('scroll',avanzar,{passive:true});addEventListener('resize',avanzar);avanzar();
-  }
 
   /* ---------- mapa de puntos ---------- */
   // Grilla extraída del diseño original: cada par es columna.fila (paso 15.375px)
@@ -1222,11 +1243,15 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
     lenis?lenis.on('scroll',capas):addEventListener('scroll',capas,{passive:true});addEventListener('resize',capas);capas();
   }
 
+  /* ---------- cascada de los pasos de Cómo trabajamos ---------- */
+  const pasosC=$('.proceso .pasos');
+  if(pasosC){if(quieto)pasosC.classList.add('in');else{const ioP=new IntersectionObserver(es=>{if(es[0].isIntersecting){pasosC.classList.add('in');ioP.disconnect()}},{threshold:.35});ioP.observe(pasosC)}}
+
   /* ---------- reveal al scroll ---------- */
   // Por bloque, no por elemento suelto
   const tipos=[
     ['.copy>*,section>.tag,section>h2,.cita blockquote,.cita figcaption,.objetivos .fila,.banda-copy,'+
-     '.area,.mas .grilla>div,.paso,.puerta,.copia,.equipo .grupos>div,.miembro','up'],
+     '.area,.mas .grilla>div,.puerta,.copia,.equipo .grupos>div,.miembro','up'],
     ['.objetivos img:not(.isla),.donde .mapa','fade'],
     ['.mark','mark']
   ];
@@ -1274,10 +1299,12 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
   /* index2: --sy = scroll aplicado al parallax. Se actualiza en el mismo cuadro en que Lenis mueve la página
      (con el evento scroll nativo llegaba un cuadro tarde y el cielo vibraba). El texto se oculta cuando ya quedó tapado */
   (()=>{const hero=document.querySelector('.hero'),copia=hero&&hero.querySelector('.copy');if(!copia)return;
-    let ultimo=-1;const riel=document.querySelector('.riel'),chips=hero.querySelector('.escenas');
+    let ultimo=-1;const deriva=[...document.querySelectorAll('.tesis')],pie=document.querySelector('.footer'),riel=document.querySelector('.riel'),chips=hero.querySelector('.escenas');
     // con el zoom de retina (--z) el scroll y la pantalla vienen en px de pantalla: se pasan a px de la página
     const f=y=>{y=Math.round(y);if(y===ultimo)return;ultimo=y;const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,innerHeight=window.innerHeight/z;y=y/z;const H=hero.offsetHeight;
-      const P=H-innerHeight;hero.style.setProperty("--sy",Math.min(Math.max(0,y),P)+"px");const sz=Math.min(Math.max(0,y-P),innerHeight);hero.style.setProperty("--sz",sz+"px");hero.style.setProperty("--d",(sz/innerHeight).toFixed(3));hero.style.setProperty("--c",Math.min(1,Math.max(0,y)/(innerHeight*.6)).toFixed(3));copia.classList.toggle('ido',y>H);riel&&riel.classList.toggle('sobre-hero',sz<innerHeight-56);chips&&chips.classList.toggle('ido',y>H)};
+      const P=H-innerHeight;hero.style.setProperty("--sy",Math.min(Math.max(0,y),P)+"px");const sz=Math.min(Math.max(0,y-P),innerHeight),pin=Math.max(0,(innerHeight-600)/2),szv=Math.min(sz,innerHeight-pin);for(const el of deriva){const h=el.offsetHeight,sig=el.nextElementSibling,pn=Math.max(0,(innerHeight-h)/2),t=Math.max(0,y-(sig.offsetTop-h-pn));
+        el.style.setProperty("--deriva",(-.3*t).toFixed(1)+"px");el.style.visibility=t>h/.7+40?"hidden":""}
+      if(pie){const F=pie.offsetHeight,T=pie.offsetTop-y;pie.style.setProperty("--telon",(F<=innerHeight?Math.max(-pie.previousElementSibling.offsetHeight,Math.min(0,innerHeight-F-T)):0).toFixed(1)+"px")}/* la Tesis queda fija a mitad de pantalla: las capas del hero se congelan ahí, sin abrir huecos */hero.style.setProperty("--sz",szv+"px");hero.style.setProperty("--d",(szv/innerHeight).toFixed(3));hero.style.setProperty("--c",Math.min(1,Math.max(0,y)/(innerHeight*.6)).toFixed(3));copia.classList.toggle('ido',y>H);riel&&riel.classList.toggle('sobre-hero',sz<innerHeight-56);chips&&chips.classList.toggle('ido',y>H)};
     if(window.lenisN)window.lenisN.on('scroll',l=>f(l.animatedScroll));else addEventListener('scroll',()=>f(scrollY),{passive:true});
     addEventListener('resize',()=>{ultimo=-1;f(scrollY)});f(scrollY)})();
 </script>
