@@ -233,6 +233,7 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .objetivos .fila{display:grid;grid-template-columns:1fr 444px 194px;height:220px}
 .objetivos .fila>*{padding:0 24px;display:flex;flex-direction:column;justify-content:center}
 .objetivos .fila>*+*{padding-left:32px;border-left:1px solid transparent;transition:border-color .7s var(--ease)}
+.objetivos .fila>.num{padding-left:22px}
 .objetivos .num{font-size:112px;line-height:.8;letter-spacing:-.04em;align-items:flex-start;text-align:left}
 /* ilustración pintada (Figma) arriba del número */
 .objetivos .fila.a .num{color:var(--agua)}
@@ -611,7 +612,7 @@ html.cargando{overflow:hidden;background:var(--tinta)}
 /* las 4 capas en el mismo lugar: ancho exacto de la pantalla, a su proporción, apoyadas abajo, sin parallax.
    Para acomodar cada una: --y (positivo baja, negativo sube) y --p (cuánto se mueve al bajar; 0 = quieta) */
 .hero .capa{position:absolute;left:0;bottom:0;width:100%;height:auto;max-width:none;will-change:translate;
-  translate:0 calc(var(--y,0px) + var(--sy,0px)*var(--k,0) + var(--sz,0px)*(var(--k,0) - 1))}
+  translate:0 calc(var(--y,0px) + var(--ry,0px) + var(--sy,0px)*var(--k,0) + var(--sz,0px)*(var(--k,0) - 1))}
 .hero .c1{--y:-690px;--k:.9;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 78%,transparent)}
 .hero .c2{--y:50px;--k:.62}
 .hero .c3{--y:100px;--k:.3}
@@ -640,7 +641,7 @@ html:not(.cargando) .hero .c4{animation-delay:.45s}
 /* prueba (solo Longevidad): fade de papel desde la izquierda sobre la escena y texto/botones en oscuro, como el frame de Figma.
    El fade vive dentro de la escena, así entra y se va con ella; el texto cambia de color mientras esa escena está activa (data-escena en .hero) */
 .hero .escena::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
-.hero .escena[data-escena=longevidad]::after{background:linear-gradient(90deg,var(--papel) calc(var(--sangre) + 420px),rgba(250,248,243,.85) calc(var(--sangre) + 600px),rgba(250,248,243,0) calc(var(--sangre) + 920px))}
+.hero .escena[data-escena=longevidad]::after{background:linear-gradient(90deg,rgba(250,248,243,.86) calc(var(--sangre) + 420px),rgba(250,248,243,.72) calc(var(--sangre) + 600px),rgba(250,248,243,0) calc(var(--sangre) + 920px))}
 .hero .escena.activa[data-escena=longevidad]::after{opacity:1}
 .hero .copy h1,.hero .copy p{transition:color .8s ease}
 .hero .btn{transition:color .45s var(--ease),background-color .8s ease,border-color .8s ease}
@@ -678,6 +679,10 @@ html:not(.cargando) .hero .c4{animation-delay:.45s}
   .hero [data-escena=mineria] .c1{--y:-1190px}
   .hero [data-escena=mar] .c4{--y:250px}
 }
+/* retina en notebooks: en Minería todas las capas suben un poco (--ry se suma a --y; negativo sube) */
+@media (min-resolution:2dppx) and (max-width:1800px){.hero [data-escena=mineria] .capa{--ry:-80px}
+  /* Agro: las montañas (y el campo del fondo, misma capa) suben 50px */
+  .hero [data-escena=agro] .c2{--ry:-50px}}
 /* posiciones propias de la escena longevidad (todas las capas espejadas) */
 .hero [data-escena=longevidad] .capa{scale:-1 1}
 .hero [data-escena=longevidad] .c1{--y:-400px;-webkit-mask-image:none;mask-image:none}
