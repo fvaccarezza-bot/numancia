@@ -9,6 +9,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon/icon-192.png">
 <link rel="apple-touch-icon" href="img/favicon/apple-touch-icon.png">
 <meta name="description" content="Fondo de inversión en ciencia aplicada en Latinoamérica. Administrado por Zofingen S.G.">
+<!-- las fuentes del logo del loader se piden antes que todo, así no aparece otra letra por un segundo -->
+<link rel="preload" href="fonts/PPTelegraf-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/PPTelegraf-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@100;400&display=swap" rel="stylesheet">
@@ -274,7 +277,8 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
    Con el scroll las islas brotan de a una con rebote, la línea se dibuja y cada punto se enciende cuando la línea llega;
    al final la diana recibe el flechazo. --e (rebote) y --o (opacidad) por isla, --l (largo dibujado) en la línea: los pone el JS */
 .hitos-v{left:120px;top:500px;width:1200px;height:564px}
-.hitos-v .isla{position:absolute;width:210px;height:210px;will-change:transform,opacity;transform-origin:50% 80%;
+/* padding de 10.5px: el dibujo se ve un 10% más chico (189px) centrado en su mismo cuadro de 210, sin mover nada más */
+.hitos-v .isla{position:absolute;width:210px;height:210px;box-sizing:border-box;padding:10.5px;will-change:transform,opacity;transform-origin:50% 80%;
   opacity:var(--o,1);translate:var(--mx,0px) calc((1 - var(--e,1))*90px + var(--my,0px));scale:calc((.86 + var(--e,1)*.14)*var(--h,1))}
 /* islas sueltas de Figma (cuadros de 1024 con fondo transparente) separadas y repartidas a todo el ancho, subiendo apenas en diagonal;
    las de la izquierda quedan delante, como más cerca */
@@ -354,11 +358,9 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
    Va detrás de las nubes de adelante y se mueve con el scroll (parallax con tope de 40px); arranca 40px más arriba
    para que al bajar nunca se despegue del borde superior */
 .cita .nube.atras{left:calc(-1*var(--sangre));top:-40px;width:760px;height:760px;will-change:transform}
-.cita blockquote{left:70px;top:280px;width:1300px;text-align:center}
-/* en retina la cita va en 3 renglones: sube un poco y la firma baja para no pisarla */
-.cita .br-retina{display:none}
-@media (min-resolution:2dppx) and (max-width:1800px){.cita .br-retina{display:inline}section.cita blockquote{top:242px}section.cita figcaption{top:508px}}
-.cita figcaption{left:0;right:0;top:470px;text-align:center;font:400 12px/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase}
+/* la cita va en 3 renglones (el primero corta en "y"): sube un poco y la firma baja para no pisarla */
+.cita blockquote{left:70px;top:242px;width:1300px;text-align:center}
+.cita figcaption{left:0;right:0;top:508px;text-align:center;font:400 12px/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase}
 
 /* ---------- ÁREAS ---------- */
 /* sin título: los pilares suben y pisan la franja de la cita, igual que las tarjetas de Filosofía desde arriba */
@@ -448,7 +450,11 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* sección oscura que corta el ritmo de franjas amarillas: cinco pasos estáticos en grilla, con los números grandes
    del mismo lenguaje que el 01 / 02 de Objetivos (el 05, la meta, en verde) y un hover propio tipo tecla que se hunde
    (sin escala: sobre fondo oscuro la escala desenfoca el texto claro) */
-.proceso{height:760px;--bg:linear-gradient(var(--tinta),var(--tinta));isolation:isolate}
+.proceso{height:760px;--bg:linear-gradient(var(--tinta),var(--tinta));isolation:isolate;overflow:visible clip}
+/* capa de atrás de Figma (ramas más lejanas), detrás del jacarandá: en Figma 668 contra los 529 del árbol, misma esquina de arriba a la derecha.
+   Se mueve con el scroll (mismo parallax que los pájaros de la cita, tope de 40px); arranca 40px más arriba
+   y la sección recorta arriba: así nunca se despega del borde superior ni se asoma sobre la sección de antes */
+.proceso .jacaranda-atras{position:absolute;right:calc(-1*var(--sangre));top:-40px;width:783px;height:783px;z-index:-1;pointer-events:none;will-change:transform}
 /* jacarandá de Figma colgando de la esquina de arriba a la derecha, detrás de los números y los textos (en Figma 529 sobre una sección de 637; acá 620 para la de 760) */
 .proceso .jacaranda{position:absolute;right:calc(-1*var(--sangre));top:0;width:620px;height:620px;z-index:-1;pointer-events:none}
 .proceso .tag{left:120px;top:95px}
@@ -545,11 +551,11 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* ---------- CONTACTO ---------- */
 .contacto{height:639px;overflow:visible clip}
 /* plantines de Figma (esquinero) espejados, abajo a la izquierda, pegados al borde de la pantalla y detrás de las tarjetas */
-.contacto .plantines{position:absolute;left:calc(-1*var(--sangre));bottom:0;width:600px;height:600px;scale:-1 1;z-index:-1;pointer-events:none}
+.contacto .plantines{position:absolute;left:calc(-1*var(--sangre));bottom:0;width:680px;height:680px;scale:-1 1;z-index:-1;pointer-events:none}
 /* capa de atrás de Figma (hojitas, semillas y dientes de león sueltos), mismo encuadre que las macetas y en multiply sobre el papel.
-   Se mueve apenas con el scroll (parallax sutil, tope de 30px) mientras las macetas quedan quietas. Arranca 30px más abajo
+   Se mueve con el scroll (mismo parallax que los pájaros de la cita, tope de 40px) mientras las macetas quedan quietas. Arranca 40px más abajo
    y la sección recorta abajo: así nunca se despega del borde ni se escapa sobre el footer */
-.contacto .hojitas{position:absolute;left:calc(-1*var(--sangre));bottom:-30px;width:600px;height:600px;scale:-1 1;z-index:-1;pointer-events:none;mix-blend-mode:multiply;will-change:transform}
+.contacto .hojitas{position:absolute;left:calc(-1*var(--sangre));bottom:-40px;width:680px;height:680px;scale:-1 1;z-index:-1;pointer-events:none;mix-blend-mode:multiply;will-change:transform}
 /* hover: mismo efecto que los botones del hero — un relleno tinta sube desde abajo (curvo, se aplana al llegar),
    el texto pasa a papel, el rótulo de acción rueda hacia arriba y la flecha queda en un círculo del color de la tarjeta */
 .puerta{position:absolute;left:120px;width:1200px;height:200px;display:block;isolation:isolate;overflow:hidden}
@@ -620,6 +626,9 @@ html.cargando{overflow:hidden;background:var(--tinta)}
 .loader .marca span{display:block;animation:subir 1s cubic-bezier(.16,1,.3,1) calc(var(--i)*60ms) both;
   text-shadow:0 calc(var(--p,0)*-.032em) 0 var(--amarillo),0 calc(var(--p,0)*-.064em) 0 var(--violeta)}
 @keyframes subir{from{translate:0 110%}}
+/* hasta que llega la tipografía (html.letras) las letras esperan abajo y el contador no se ve */
+html.js:not(.letras) .loader .marca span{animation-play-state:paused}
+html.js:not(.letras) .loader .cuenta{opacity:0}
 .loader .pie{position:absolute;left:48px;right:48px;bottom:44px;display:flex;justify-content:space-between;align-items:flex-end}
 .loader .cuenta{font-family:var(--display);font-weight:400;font-stretch:100%;font-size:44px;line-height:.92;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff}
 .loader .cuenta small{font-size:1em;margin-left:.04em;color:inherit}
@@ -786,6 +795,12 @@ html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var
 html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;translate:0 -6px;visibility:hidden;pointer-events:none}
 </style>
 <script>document.documentElement.classList.add('js','cargando');history.scrollRestoration='manual';
+/* el loader espera la tipografía antes de mostrar el logo y el contador (si no, aparece la de reemplazo y después salta).
+   Tope de 2.5s por si la fuente no llega: ahí sigue con la que haya */
+(()=>{const h=document.documentElement,ok=()=>h.classList.add('letras');
+  if(!document.fonts){ok();return}
+  Promise.all(['800 100px "PP Telegraf",Archivo','400 44px "PP Telegraf",Archivo'].map(f=>document.fonts.load(f,'numancia0123456789%')))
+    .then(ok,ok);setTimeout(ok,2500)})();
 /* llave ?anim: fuerza las animaciones aunque el sistema pida movimiento reducido (Windows con "Efectos de animación" apagado).
    Queda guardada en este navegador; ?anim=0 la saca. Los visitantes no la tienen: para ellos se respeta la preferencia del sistema */
 (()=>{let si=false;try{const q=new URLSearchParams(location.search);
@@ -982,7 +997,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   <img class="nube atras" src="img/nubes-pajaros.png" alt="" aria-hidden="true" loading="lazy">
   <img class="nube izq" src="img/nubes.png" alt="" aria-hidden="true" loading="lazy">
   <figure>
-    <blockquote class="abs display d80">Ciencia sólida y<br class="br-retina"> un problema real.<br>El pitch viene después.</blockquote>
+    <blockquote class="abs display d80">Ciencia sólida y<br> un problema real.<br>El pitch viene después.</blockquote>
     <figcaption class="abs">— Criterio de inversión de Numancia</figcaption>
   </figure>
 </section>
@@ -1048,6 +1063,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 
 <!-- CÓMO TRABAJAMOS -->
 <section class="proceso bleed" id="proceso">
+  <img class="jacaranda-atras" src="img/jacaranda-atras.png" alt="" aria-hidden="true" loading="lazy">
   <img class="jacaranda" src="img/jacaranda.png" alt="" aria-hidden="true" loading="lazy">
   <span class="tag abs"><b>#7</b>· Cómo trabajamos</span>
   <h2 class="abs display d64">De la primera charla<br><span class="mark">a la siguiente ronda.</span></h2>
@@ -1199,7 +1215,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   if(mazo){const ioM=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>mazo.classList.add('abiertas'),250);ioM.disconnect()}},{threshold:.5});ioM.observe(mazo)}
 
   /* ---------- parallax ---------- */
-  const para=[[$('.cita .bg'),.08],[$('.contacto .hojitas'),.05,30],[$('.cita .nube.atras'),.07,40]].filter(p=>p[0]);
+  const para=[[$('.cita .bg'),.08],[$('.contacto .hojitas'),.07,40],[$('.cita .nube.atras'),.07,40],[$('.proceso .jacaranda-atras'),.07,40]].filter(p=>p[0]);
   const mover=()=>{for(const [el,f,tope] of para){const r=el.parentElement.getBoundingClientRect();
     if(r.bottom<-200||r.top>innerHeight+200)continue;
     let y=-(r.top+r.height/2-innerHeight/2)*f;if(tope)y=Math.max(-tope,Math.min(tope,y));
