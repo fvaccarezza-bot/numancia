@@ -511,6 +511,8 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 
 /* ---------- CONTACTO ---------- */
 .contacto{height:639px}
+/* plantines de Figma (esquinero) espejados, abajo a la izquierda, pegados al borde de la pantalla y detrás de las tarjetas */
+.contacto .plantines{position:absolute;left:calc(-1*var(--sangre));bottom:0;width:600px;height:600px;scale:-1 1;z-index:-1;pointer-events:none}
 /* hover: mismo efecto que los botones del hero — un relleno tinta sube desde abajo (curvo, se aplana al llegar),
    el texto pasa a papel, el rótulo de acción rueda hacia arriba y la flecha queda en un círculo del color de la tarjeta */
 .puerta{position:absolute;left:120px;width:1200px;height:200px;display:block;isolation:isolate;overflow:hidden}
@@ -1041,6 +1043,7 @@ html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var
 
 <!-- CONTACTO -->
 <section class="contacto" id="contacto">
+  <img class="plantines" src="img/plantines.png" alt="" aria-hidden="true" loading="lazy">
   <a class="puerta a" href="mailto:contacto@numancia.com?subject=Presentar%20un%20proyecto">
     <span class="tag"><b>A</b>· Para científicos</span>
     <h3 class="display d36">¿Tenés un proyecto científico?</h3>
