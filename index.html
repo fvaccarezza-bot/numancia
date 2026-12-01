@@ -350,6 +350,10 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* nube de Figma (esquinero) espejada, arriba a la izquierda, pegada al borde de la pantalla, opacidad plena y detrás del texto */
 .cita .nube{position:absolute;z-index:-1;pointer-events:none}
 .cita .nube.izq{left:calc(-1*var(--sangre));top:0;width:760px;height:760px;scale:-1 1}
+/* capa de atrás de Figma (pájaros y nubes grandes, arriba a la izquierda): ya viene orientada, no se espeja.
+   Va detrás de las nubes de adelante y se mueve con el scroll (parallax con tope de 40px); arranca 40px más arriba
+   para que al bajar nunca se despegue del borde superior */
+.cita .nube.atras{left:calc(-1*var(--sangre));top:-40px;width:760px;height:760px;will-change:transform}
 .cita blockquote{left:70px;top:280px;width:1300px;text-align:center}
 /* en retina la cita va en 3 renglones: sube un poco y la firma baja para no pisarla */
 .cita .br-retina{display:none}
@@ -449,21 +453,21 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .proceso .jacaranda{position:absolute;right:calc(-1*var(--sangre));top:0;width:620px;height:620px;z-index:-1;pointer-events:none}
 .proceso .tag{left:120px;top:95px}
 .proceso h2{left:120px;top:150px;width:1000px;color:var(--papel)}
-/* cierre del recorrido: botón debajo del paso 05, alineado con su texto; en papel sobre la tinta, se llena de amarillo al pasar */
-.proceso .cierre{left:1118px;top:648px}
-.proceso .cierre .btn{background:var(--papel);color:var(--tinta);border-color:var(--papel);--relleno:var(--amarillo)}
-.proceso .cierre .btn:hover,.proceso .cierre .btn:focus-visible{color:var(--tinta);border-color:var(--amarillo)}
 .proceso .pasos{left:96px;top:304px;width:1248px;z-index:0;display:grid;grid-template-columns:repeat(5,1fr)}
 .proceso .pasos::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(90deg,transparent calc(20% - .5px),rgba(250,248,243,.14) calc(20% - .5px),rgba(250,248,243,.14) calc(20% + .5px),transparent calc(20% + .5px),transparent calc(40% - .5px),rgba(250,248,243,.14) calc(40% - .5px),rgba(250,248,243,.14) calc(40% + .5px),transparent calc(40% + .5px),transparent calc(60% - .5px),rgba(250,248,243,.14) calc(60% - .5px),rgba(250,248,243,.14) calc(60% + .5px),transparent calc(60% + .5px),transparent calc(80% - .5px),rgba(250,248,243,.14) calc(80% - .5px),rgba(250,248,243,.14) calc(80% + .5px),transparent calc(80% + .5px))}
 .paso{position:relative;padding:40px 24px 28px}
 .paso .n{display:block;font-size:112px;line-height:.8;letter-spacing:-.04em;color:var(--papel)}
-.paso.meta .n,.paso.meta h3{color:var(--amarillo)}
+/* letterpress en los números: como si estuvieran estampados en el papel oscuro. Filo de sombra arriba (el borde que se hunde)
+   y un brillo fino abajo (la luz que agarra el canto); el color baja un punto para que no flote encima */
+.paso .n{color:rgba(250,248,243,.9);text-shadow:0 -2px 1px rgba(0,0,0,.75),0 -4px 8px rgba(0,0,0,.35),0 1.5px 0 rgba(250,248,243,.14)}
+.proceso a.paso .n{text-shadow:0 -2px 1px rgba(0,0,0,.75),0 -4px 8px rgba(0,0,0,.35),0 1.5px 0 rgba(190,136,218,.24)}
+.paso.meta .n,.paso.meta h3{color:var(--violeta60)}
 /* cascada al llegar con el scroll (JS agrega .in a .pasos una vez): cada columna entra 0.16s después de la anterior,
    el número primero y el texto detrás; el 05, la meta, cierra con un pequeño rebote */
 .paso:nth-child(2){--i:1}.paso:nth-child(3){--i:2}.paso:nth-child(4){--i:3}.paso:nth-child(5){--i:4}
 .js .pasos .paso>*{transition:opacity .8s var(--ease),translate 1s var(--ease);transition-delay:calc(var(--i,0)*.16s + var(--k,0s))}
-.js .pasos .paso>h3{--k:.12s}.js .pasos .paso>p{--k:.2s}
+.js .pasos .paso>h3{--k:.12s}.js .pasos .paso>p{--k:.2s}.js .pasos .paso>.ir{--k:.32s}
 .js .pasos:not(.in) .paso>*{opacity:0;translate:0 36px}
 .js .pasos.in .paso.meta .n{animation:meta .9s cubic-bezier(.3,1.6,.5,1) calc(4*.16s + .25s) backwards}
 @keyframes meta{from{scale:.6;opacity:0}}
@@ -473,6 +477,23 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* hover tipo tecla: la columna se hunde, sombra interior arriba/izquierda y filo apenas claro abajo/derecha. Bajada suave */
 .proceso div.paso{transition:opacity 1.1s var(--ease) var(--d,0s),translate 1.1s var(--ease) var(--d,0s),
   box-shadow .7s var(--ease),background-color .7s var(--ease),transform .7s var(--ease)}
+/* el 05 es la salida del recorrido: toda la tarjeta es un link a contacto, con "Empezar con una charla" siempre visible.
+   Al pasar se llena de violeta claro (el lila del jacarandá) y se hunde como las otras (botón apretado): texto en tinta y la flecha avanza. Los colores van por propiedades
+   registradas (--ac, --tx) para poder fundirlos sin pisar las transiciones de entrada de cada hijo */
+@property --ac{syntax:"<color>";inherits:true;initial-value:#BE88DA}
+@property --tx{syntax:"<color>";inherits:true;initial-value:rgba(250,248,243,.68)}
+.proceso a.paso{display:block;color:inherit;--ac:var(--violeta60);--tx:rgba(250,248,243,.68);
+  transition:opacity 1.1s var(--ease) var(--d,0s),translate 1.1s var(--ease) var(--d,0s),box-shadow .7s var(--ease),background-color .7s var(--ease),transform .7s var(--ease),--ac .45s var(--ease),--tx .45s var(--ease)}
+.proceso a.paso .n,.proceso a.paso h3,.proceso a.paso .ir{color:var(--ac)}
+.proceso a.paso p{color:var(--tx)}
+.paso .ir{display:inline-flex;gap:8px;margin-top:22px;padding-bottom:2px;font:400 15px/1.3 var(--sans);
+  background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/100% 1px}
+.paso .ir i{font-style:normal;transition:translate .4s var(--ease)}
+.proceso a.paso:focus-visible{outline:1px solid var(--violeta60);outline-offset:4px}
+.proceso a.paso:hover,.proceso a.paso:focus-visible{background-color:var(--violeta60);transform:translateY(2px);--ac:var(--tinta);--tx:rgba(29,29,27,.75);
+  box-shadow:inset 3px 4px 10px rgba(70,20,100,.55),inset 1px 1px 0 rgba(70,20,100,.5),inset -1px -1px 0 rgba(235,215,245,.35)}
+.proceso a.paso:active{transform:translateY(3px)}
+.proceso a.paso:hover .ir i,.proceso a.paso:focus-visible .ir i{translate:5px 0}
 @media (hover:hover){
   .proceso div.paso:hover{background-color:rgba(0,0,0,.3);transform:translateY(2px);
     box-shadow:inset 3px 4px 10px rgba(0,0,0,.55),inset 1px 1px 0 rgba(0,0,0,.5),inset -1px -1px 0 rgba(250,248,243,.06)}
@@ -958,6 +979,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 
 <!-- CITA -->
 <section class="cita bleed">
+  <img class="nube atras" src="img/nubes-pajaros.png" alt="" aria-hidden="true" loading="lazy">
   <img class="nube izq" src="img/nubes.png" alt="" aria-hidden="true" loading="lazy">
   <figure>
     <blockquote class="abs display d80">Ciencia sólida y<br class="br-retina"> un problema real.<br>El pitch viene después.</blockquote>
@@ -1034,9 +1056,8 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     <div class="paso"><span class="n display">02</span><h3 class="display d24">Evaluación</h3><p class="body16">Científicos revisan los datos; en paralelo, el mercado. Devolvemos lo que vimos.</p></div>
     <div class="paso"><span class="n display">03</span><h3 class="display d24">Estructura</h3><p class="body16">Hitos para los dos objetivos y el instrumento adecuado.</p></div>
     <div class="paso"><span class="n display">04</span><h3 class="display d24">Ejecución</h3><p class="body16">Capital contra hitos, con asesores, red y fondos no dilutivos.</p></div>
-    <div class="paso meta"><span class="n display">05</span><h3 class="display d24">Siguiente etapa</h3><p class="body16">Lista para una ronda, una licencia o una alianza.</p></div>
+    <a class="paso meta" href="#contacto"><span class="n display">05</span><h3 class="display d24">Siguiente etapa</h3><p class="body16">Lista para una ronda, una licencia o una alianza.</p><span class="ir">Empezar con una charla <i>→</i></span></a>
   </div>
-  <div class="abs cierre"><a class="btn solid" href="#contacto"><span class="t"><span>Empezar con una charla&nbsp;&nbsp;→</span></span></a></div>
 </section>
 
 <!-- EQUIPO -->
@@ -1178,7 +1199,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   if(mazo){const ioM=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>mazo.classList.add('abiertas'),250);ioM.disconnect()}},{threshold:.5});ioM.observe(mazo)}
 
   /* ---------- parallax ---------- */
-  const para=[[$('.cita .bg'),.08],[$('.contacto .hojitas'),.05,30]].filter(p=>p[0]);
+  const para=[[$('.cita .bg'),.08],[$('.contacto .hojitas'),.05,30],[$('.cita .nube.atras'),.07,40]].filter(p=>p[0]);
   const mover=()=>{for(const [el,f,tope] of para){const r=el.parentElement.getBoundingClientRect();
     if(r.bottom<-200||r.top>innerHeight+200)continue;
     let y=-(r.top+r.height/2-innerHeight/2)*f;if(tope)y=Math.max(-tope,Math.min(tope,y));
