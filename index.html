@@ -359,6 +359,11 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* ---------- ÁREAS ---------- */
 /* sin título: los pilares suben y pisan la franja de la cita, igual que las tarjetas de Filosofía desde arriba */
 .areas{height:700px;overflow:visible;z-index:4}
+/* invitación debajo de las tarjetas: le habla al científico que se reconoce en un pilar */
+.areas .invita{left:0;right:0;top:598px;text-align:center;font-size:16px;line-height:1.5;color:var(--texto)}
+.areas .invita a{margin-left:6px;color:var(--tinta);background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/100% 1px;padding-bottom:2px;transition:background-size .45s var(--ease)}
+.areas .invita a span{display:inline-block;transition:translate .4s var(--ease)}
+.areas .invita a:hover span,.areas .invita a:focus-visible span{translate:5px 0}
 /* tarjetas de Figma (588×627): pintura a color pleno arriba y velo con el mismo color saturado de las puertas de contacto
    (#86c5a0 / #be88da), que pasa de casi transparente a sólido donde va el texto */
 /* marco de papel como las tarjetas de Filosofía: el .area es el papel con sombra y el .lienzo (16px adentro) recorta la pintura */
@@ -444,6 +449,10 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .proceso .jacaranda{position:absolute;right:calc(-1*var(--sangre));top:0;width:620px;height:620px;z-index:-1;pointer-events:none}
 .proceso .tag{left:120px;top:95px}
 .proceso h2{left:120px;top:150px;width:1000px;color:var(--papel)}
+/* cierre del recorrido: botón debajo del paso 05, alineado con su texto; en papel sobre la tinta, se llena de amarillo al pasar */
+.proceso .cierre{left:1118px;top:648px}
+.proceso .cierre .btn{background:var(--papel);color:var(--tinta);border-color:var(--papel);--relleno:var(--amarillo)}
+.proceso .cierre .btn:hover,.proceso .cierre .btn:focus-visible{color:var(--tinta);border-color:var(--amarillo)}
 .proceso .pasos{left:96px;top:304px;width:1248px;z-index:0;display:grid;grid-template-columns:repeat(5,1fr)}
 .proceso .pasos::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(90deg,transparent calc(20% - .5px),rgba(250,248,243,.14) calc(20% - .5px),rgba(250,248,243,.14) calc(20% + .5px),transparent calc(20% + .5px),transparent calc(40% - .5px),rgba(250,248,243,.14) calc(40% - .5px),rgba(250,248,243,.14) calc(40% + .5px),transparent calc(40% + .5px),transparent calc(60% - .5px),rgba(250,248,243,.14) calc(60% - .5px),rgba(250,248,243,.14) calc(60% + .5px),transparent calc(60% + .5px),transparent calc(80% - .5px),rgba(250,248,243,.14) calc(80% - .5px),rgba(250,248,243,.14) calc(80% + .5px),transparent calc(80% + .5px))}
@@ -513,9 +522,13 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .miembro .foco{margin:10px 2px 0;font-size:14px;line-height:1.4;color:var(--texto)}
 
 /* ---------- CONTACTO ---------- */
-.contacto{height:639px}
+.contacto{height:639px;overflow:visible clip}
 /* plantines de Figma (esquinero) espejados, abajo a la izquierda, pegados al borde de la pantalla y detrás de las tarjetas */
 .contacto .plantines{position:absolute;left:calc(-1*var(--sangre));bottom:0;width:600px;height:600px;scale:-1 1;z-index:-1;pointer-events:none}
+/* capa de atrás de Figma (hojitas, semillas y dientes de león sueltos), mismo encuadre que las macetas y en multiply sobre el papel.
+   Se mueve apenas con el scroll (parallax sutil, tope de 30px) mientras las macetas quedan quietas. Arranca 30px más abajo
+   y la sección recorta abajo: así nunca se despega del borde ni se escapa sobre el footer */
+.contacto .hojitas{position:absolute;left:calc(-1*var(--sangre));bottom:-30px;width:600px;height:600px;scale:-1 1;z-index:-1;pointer-events:none;mix-blend-mode:multiply;will-change:transform}
 /* hover: mismo efecto que los botones del hero — un relleno tinta sube desde abajo (curvo, se aplana al llegar),
    el texto pasa a papel, el rótulo de acción rueda hacia arriba y la flecha queda en un círculo del color de la tarjeta */
 .puerta{position:absolute;left:120px;width:1200px;height:200px;display:block;isolation:isolate;overflow:hidden}
@@ -747,6 +760,9 @@ html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
 html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var(--tinta)}
 .riel-logo{transition:color .8s ease}
 .riel-cta[hidden]{display:none}
+/* CTA de la barra: oculto mientras la barra está sobre el hero (ahí ya están sus botones) y entra cuando el hero queda atrás */
+.riel-cta{transition:opacity .45s var(--ease),translate .45s var(--ease),visibility .45s}
+html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;translate:0 -6px;visibility:hidden;pointer-events:none}
 </style>
 <script>document.documentElement.classList.add('js','cargando');history.scrollRestoration='manual';
 /* llave ?anim: fuerza las animaciones aunque el sistema pida movimiento reducido (Windows con "Efectos de animación" apagado).
@@ -754,6 +770,8 @@ html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var
 (()=>{let si=false;try{const q=new URLSearchParams(location.search);
   if(q.has('anim'))q.get('anim')==='0'?localStorage.removeItem('anim'):localStorage.setItem('anim','1');
   si=localStorage.getItem('anim')==='1'}catch(e){}
+  /* en local (Live Server) siempre con animaciones y smooth, así se ve como lo diseñamos aunque esta PC tenga los efectos apagados */
+  if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))si=true;
   if(si)document.documentElement.classList.add('anim')})();</script>
 </head>
 <body>
@@ -767,10 +785,10 @@ html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var
 <div class="page">
 
 <!-- MENÚ LATERAL -->
-<header class="riel">
+<header class="riel sobre-hero">
   <button class="riel-menu" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span></button>
   <nav class="riel-links" aria-label="Secciones"><a href="#fondo">El fondo</a><a href="#como-invertimos">Cómo invertimos</a><a href="#areas">Pilares</a><a href="#proceso">Proceso</a><a href="#contacto">Contacto</a></nav>
-  <a hidden class="btn solid chico riel-cta" href="#contacto"><span class="t"><span>Presentar un proyecto</span></span></a>
+  <a class="btn solid chico riel-cta" href="#contacto"><span class="t"><span>Presentar un proyecto</span></span></a>
   <a class="riel-logo display" href="#top">numancia</a>
 </header>
 <div class="menu-fondo" id="menu-fondo"></div>
@@ -969,6 +987,7 @@ html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var
       <div class="ejemplos"><span class="tag">Cultivos más resistentes</span><span class="tag">Pesca eficiente</span><span class="tag">Minería de menor impacto</span><span class="tag">Insumos con valor agregado</span></div>
     </div>
   </div>
+  <p class="abs invita">¿Tu tecnología encaja en uno de estos pilares?<a href="#contacto">Presentá tu proyecto <span>→</span></a></p>
 </section>
 
 <!-- MÁS ALLÁ DEL CAPITAL -->
@@ -1017,6 +1036,7 @@ html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var
     <div class="paso"><span class="n display">04</span><h3 class="display d24">Ejecución</h3><p class="body16">Capital contra hitos, con asesores, red y fondos no dilutivos.</p></div>
     <div class="paso meta"><span class="n display">05</span><h3 class="display d24">Siguiente etapa</h3><p class="body16">Lista para una ronda, una licencia o una alianza.</p></div>
   </div>
+  <div class="abs cierre"><a class="btn solid" href="#contacto"><span class="t"><span>Empezar con una charla&nbsp;&nbsp;→</span></span></a></div>
 </section>
 
 <!-- EQUIPO -->
@@ -1046,6 +1066,7 @@ html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var
 
 <!-- CONTACTO -->
 <section class="contacto" id="contacto">
+  <img class="hojitas" src="img/plantines-hojitas.png" alt="" aria-hidden="true" loading="lazy">
   <img class="plantines" src="img/plantines.png" alt="" aria-hidden="true" loading="lazy">
   <a class="puerta a" href="mailto:contacto@numancia.com?subject=Presentar%20un%20proyecto">
     <span class="tag"><b>A</b>· Para científicos</span>
@@ -1157,10 +1178,11 @@ html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var
   if(mazo){const ioM=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>mazo.classList.add('abiertas'),250);ioM.disconnect()}},{threshold:.5});ioM.observe(mazo)}
 
   /* ---------- parallax ---------- */
-  const para=[[$('.cita .bg'),.08]].filter(p=>p[0]);
-  const mover=()=>{for(const [el,f] of para){const r=el.parentElement.getBoundingClientRect();
+  const para=[[$('.cita .bg'),.08],[$('.contacto .hojitas'),.05,30]].filter(p=>p[0]);
+  const mover=()=>{for(const [el,f,tope] of para){const r=el.parentElement.getBoundingClientRect();
     if(r.bottom<-200||r.top>innerHeight+200)continue;
-    el.style.transform=`translate3d(0,${(-(r.top+r.height/2-innerHeight/2)*f).toFixed(1)}px,0)`}};
+    let y=-(r.top+r.height/2-innerHeight/2)*f;if(tope)y=Math.max(-tope,Math.min(tope,y));
+    el.style.transform=`translate3d(0,${y.toFixed(1)}px,0)`}};
   if(!quieto){lenis?lenis.on('scroll',mover):addEventListener('scroll',mover,{passive:true});mover()}
 
   /* ---------- menú lateral ---------- */
