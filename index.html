@@ -154,8 +154,14 @@ html.abierto{overflow:hidden}
 .menu-hornero{position:absolute;left:32px;bottom:86px;width:min(22vw,calc(36vh / var(--z)),300px);height:auto;mix-blend-mode:multiply;pointer-events:none;
   opacity:0;translate:-24px 12px;transition:opacity .6s ease .15s,translate .9s var(--ease) .15s}
 .abierto .menu-hornero{opacity:1;translate:0 0}
+/* polvo detrás del hornero: motas finas que flotan despacio, como polvo a contraluz. Canvas un poco más grande que el pájaro,
+   detrás de él (el multiply del hornero las deja ver en lo blanco); solo corre con el menú abierto */
+.menu-polvo{position:absolute;left:0;bottom:54px;width:calc(min(22vw,calc(36vh / var(--z)),300px) + 64px);aspect-ratio:1;pointer-events:none;
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent);
+  opacity:0;transition:opacity 1.2s ease .35s}
+.abierto .menu-polvo{opacity:1}
 .menu{scrollbar-width:none}.menu::-webkit-scrollbar{display:none}
-@media (max-width:900px){.menu-hornero{display:none}}
+@media (max-width:900px){.menu-hornero,.menu-polvo{display:none}}
 .menu-pie{flex:none;display:flex;align-items:end;padding:32px 48px 40px}
 .menu-pie p{font:400 13px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta)}
 
@@ -748,8 +754,8 @@ html:not(.cargando) .hero .c4{animation-delay:.45s}
 .hero [data-escena=mar] .c2{--y:-210px}
 .hero [data-escena=mar] .c3{--y:-60px;--k:.5}
 .hero [data-escena=mar] .c4{--y:230px}
-/* ultrawide (pantallas más anchas que 2:1): valores propios por escena */
-@media (min-aspect-ratio:2/1){
+/* ultrawide (21:9, más ancho que 2.4:1): valores propios por escena. Con 2:1 entraba también un 1920×1080 con la barra del navegador */
+@media (min-aspect-ratio:12/5){
   .hero [data-escena=mineria] .c1{--y:-1190px}
   .hero [data-escena=mar] .c4{--y:250px}
   /* longevidad: el frente (frasco y pastillas) baja para no despegarse del pie del hero */
@@ -845,6 +851,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 </header>
 <div class="menu-fondo" id="menu-fondo"></div>
 <nav class="menu" id="menu" aria-label="Secciones" inert data-lenis-prevent>
+  <canvas class="menu-polvo" aria-hidden="true"></canvas>
   <img class="menu-hornero" src="img/hornero.webp" alt="" aria-hidden="true" width="800" height="800">
   <ol>
     <li><a href="#fondo"><i>01</i><span>El fondo</span><b>→</b></a></li>
@@ -1230,6 +1237,37 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   const mazo=$('.equipo .tarjetas');
   /* el mazo se despliega solo al llegar con el scroll (una vez) */
   if(mazo){const ioM=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>mazo.classList.add('abiertas'),250);ioM.disconnect()}},{threshold:.5});ioM.observe(mazo)}
+
+  /* ---------- polvo del hornero (menú): motas que suben y se mecen despacio, aparecen y se apagan solas.
+     Corre solo mientras el menú está abierto; con movimiento reducido no se dibuja */
+  (()=>{const cv=$('.menu-polvo');if(!cv||quieto)return;const cx=cv.getContext('2d');let W=0,H=0,raf=0,t0=0;
+    const N=34,motas=[];const r=(a,b)=>a+Math.random()*(b-a);
+    const nueva=(m={},al=true)=>Object.assign(m,{x:r(.08,.92),y:al?r(.15,1):r(.75,1.02),s:r(.6,1.9),vy:r(.006,.018),vx:r(-.004,.004),
+      f:r(0,6.28),w:r(.3,.9),vida:r(7,14),edad:al?r(0,7):0,a:r(.18,.42)});
+    for(let i=0;i<N;i++)motas.push(nueva());
+    const medir=()=>{const d=Math.min(2,devicePixelRatio||1),b=cv.getBoundingClientRect();W=b.width;H=b.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0)};
+    /* rayo de sol: franja diagonal de luz cálida que respira y se corre muy despacio; las motas que caen adentro brillan en dorado */
+    const ANG=-.62,sA=Math.sin(ANG),cA=Math.cos(ANG);
+    const cuadro=t=>{const dt=Math.min(.05,(t-(t0||t))/1000);t0=t;cx.clearRect(0,0,W,H);
+      const T=t/1000,off=Math.sin(T/11)*.09,resp=.75+.25*Math.sin(T/6.5),anchoR=.2;
+      cx.save();cx.translate(W*(.5+off),H*.5);cx.rotate(ANG);
+      const g=cx.createLinearGradient(-W*anchoR,0,W*anchoR,0);
+      g.addColorStop(0,'rgba(242,194,48,0)');g.addColorStop(.5,'rgba(242,194,48,'+(.13*resp).toFixed(3)+')');g.addColorStop(1,'rgba(242,194,48,0)');
+      cx.globalAlpha=1;cx.fillStyle=g;cx.fillRect(-W*anchoR,-H,W*anchoR*2,H*2);cx.restore();
+      for(const m of motas){m.edad+=dt;if(m.edad>m.vida||m.y<-.05){nueva(m,false);continue}
+        m.y-=m.vy*dt*4;m.x+=m.vx*dt*4+Math.sin(t/1000*m.w+m.f)*.0006;
+        const k=Math.max(0,Math.min(1,m.edad/1.5,(m.vida-m.edad)/2.5));
+        /* distancia de la mota al eje del rayo (en unidades del ancho) → cuánta luz recibe */
+        const dx=(m.x-.5-off)*W,dy=(m.y-.5)*H,d=Math.abs(dx*cA+dy*sA)/W,luz=Math.max(0,1-d/anchoR)*resp;
+        const cr=Math.round(107+(232-107)*luz),cg=Math.round(90+(178-90)*luz),cb=Math.round(68+(60-68)*luz);
+        const x=m.x*W,y=m.y*H;
+        if(luz>.15){cx.globalAlpha=k*luz*.22;cx.fillStyle='rgb(242,194,48)';cx.beginPath();cx.arc(x,y,m.s*3.2,0,6.283);cx.fill()}
+        cx.globalAlpha=k*m.a*(1+luz*.8);cx.fillStyle='rgb('+cr+','+cg+','+cb+')';cx.beginPath();cx.arc(x,y,m.s*(1+luz*.25),0,6.283);cx.fill()}
+      raf=requestAnimationFrame(cuadro)};
+    const raiz=document.documentElement;
+    const sync=()=>{const si=raiz.classList.contains('abierto');if(si&&!raf){medir();t0=0;raf=requestAnimationFrame(cuadro)}
+      else if(!si&&raf){setTimeout(()=>{if(!raiz.classList.contains('abierto')){cancelAnimationFrame(raf);raf=0}},1200)}};
+    new MutationObserver(sync).observe(raiz,{attributes:true,attributeFilter:['class']});addEventListener('resize',()=>raf&&medir())})();
 
   /* ---------- parallax ---------- */
   const para=[[$('.cita .bg'),.08],[$('.contacto .hojitas'),.07,40],[$('.cita .nube.atras'),.07,40],[$('.proceso .jacaranda-atras'),.07,40]].filter(p=>p[0]);
