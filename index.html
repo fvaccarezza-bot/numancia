@@ -710,7 +710,8 @@ html:not(.cargando) .hero .c3{animation-delay:.3s}
 html:not(.cargando) .hero .c4{animation-delay:.45s}
 @keyframes sube-capa{from{transform:translateY(140px)}}
 @keyframes aparece-cielo{from{opacity:0;transform:scale(1.06)}}
-@media (prefers-reduced-motion:reduce){:root:not(.anim) .hero .capa{animation:none;translate:none}}
+/* movimiento reducido: sin animación ni parallax, pero cada capa conserva su lugar (--y y el ajuste de retina --ry) */
+@media (prefers-reduced-motion:reduce){:root:not(.anim) .hero .capa{animation:none;translate:0 calc(var(--y,0px) + var(--ry,0px))}}
 /* texto claro sobre el cielo */
 .hero .copy h1{color:var(--papel)}
 .hero .copy h1 .mark{background:none!important;color:var(--papel)}
