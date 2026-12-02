@@ -31,8 +31,14 @@
   --amarillo-fade:linear-gradient(90deg,var(--amarillo) 0%,rgba(242,194,48,.2) 100%); --agua-fade:linear-gradient(90deg,var(--agua) 0%,rgba(134,197,160,.2) 100%);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-/* reservar siempre el lugar de la barra de scroll: al terminar el loader (o cerrar el menú) el contenido no salta */
-html{background:#ECEAE4;scrollbar-gutter:stable}
+/* sin la barra de scroll del navegador: en su lugar una línea fina que flota sobre la página (.barra-scroll, la mueve JS).
+   Con difference se ve clara sobre fondos oscuros y oscura sobre el papel; se marca un poco más mientras se scrollea */
+html{background:#ECEAE4;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+.barra-scroll{position:fixed;z-index:90;right:4px;top:calc(var(--bt,0)*100vh / var(--z));height:calc(var(--bh,.1)*100vh / var(--z));width:3px;border-radius:3px;
+  background:#fff;mix-blend-mode:difference;opacity:.35;pointer-events:none;transition:opacity .5s ease,width .3s ease}
+.barra-scroll.activa{opacity:.7}
+html.cargando .barra-scroll,html.abierto .barra-scroll{opacity:0}
 body{font-family:var(--sans);color:var(--tinta);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 /* grano sutil sobre todo el sitio: PNG en mosaico con motas claras y oscuras en mezcla normal. Antes eran dos capas en mix-blend overlay
    (una fija y otra del alto de toda la página): obligaban a recomponer la pantalla entera en cada cuadro y se comían ~20 fps */
@@ -139,13 +145,19 @@ html.abierto{overflow:hidden}
 .menu ol{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:24px 48px 0}
 .menu ol a{display:grid;grid-template-columns:auto 72px;align-items:baseline;text-align:right;padding:clamp(4px,calc(.9vh / var(--z)),12px) 0;color:var(--tinta);outline:0}
 .menu ol i{order:2;font:400 12px/1 var(--mono);font-style:normal;letter-spacing:.1em;color:rgba(29,29,27,.35);transition:color .25s}
-.menu ol span{font-family:var(--display);font-weight:800;font-stretch:118%;font-size:64px;line-height:1.05;letter-spacing:-.025em;opacity:.45;transition:opacity .25s,translate .4s var(--ease)}
+.menu ol a>span{font-family:var(--display);font-weight:800;font-stretch:118%;font-size:64px;line-height:1.05;letter-spacing:-.025em;opacity:.45;transition:opacity .25s,translate .4s var(--ease)}
 .menu ol b{display:none}
-.menu ol a:hover span,.menu ol a:focus-visible span,.menu ol a[aria-current] span{opacity:1}
-.menu ol a:hover span,.menu ol a:focus-visible span{translate:-12px 0}
+.menu ol a:hover>span,.menu ol a:focus-visible>span,.menu ol a[aria-current]>span{opacity:1}
+.menu ol a:hover>span,.menu ol a:focus-visible>span{translate:-12px 0}
 .menu ol a[aria-current] i{color:var(--tinta)}
+/* hornero de Figma arriba del texto del pie, alineado a su izquierda (la pintura trae un margen blanco, por eso left 32 y no 48): el blanco se funde con el papel (multiply) y entra un poco después que el menú */
+.menu-hornero{position:absolute;left:32px;bottom:86px;width:min(22vw,calc(36vh / var(--z)),300px);height:auto;mix-blend-mode:multiply;pointer-events:none;
+  opacity:0;translate:-24px 12px;transition:opacity .6s ease .15s,translate .9s var(--ease) .15s}
+.abierto .menu-hornero{opacity:1;translate:0 0}
+.menu{scrollbar-width:none}.menu::-webkit-scrollbar{display:none}
+@media (max-width:900px){.menu-hornero{display:none}}
 .menu-pie{flex:none;display:flex;align-items:end;padding:32px 48px 40px}
-.menu-pie p{font:400 12px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(29,29,27,.45)}
+.menu-pie p{font:400 13px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta)}
 
 /* ---------- HERO ---------- */
 /* hero a todo el alto de la pantalla: el texto queda centrado debajo de la barra y la molécula escala con el alto */
@@ -489,7 +501,13 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 @property --ac{syntax:"<color>";inherits:true;initial-value:#BE88DA}
 @property --tx{syntax:"<color>";inherits:true;initial-value:rgba(250,248,243,.68)}
 .proceso a.paso{display:block;color:inherit;--ac:var(--violeta60);--tx:rgba(250,248,243,.68);
-  transition:opacity 1.1s var(--ease) var(--d,0s),translate 1.1s var(--ease) var(--d,0s),box-shadow .7s var(--ease),background-color .7s var(--ease),transform .7s var(--ease),--ac .45s var(--ease),--tx .45s var(--ease)}
+  transition:opacity 1.1s var(--ease) var(--d,0s),translate 1.1s var(--ease) var(--d,0s),box-shadow .35s ease,background-color .35s ease,transform .35s ease}
+/* el color va directo en cada texto (no por las variables registradas, que algunos navegadores no funden y hacían saltar el color tarde al salir):
+   fade corto y parejo con el fondo, sin el delay de la cascada de entrada */
+.proceso a.paso>*{transition:color .35s ease}
+.js .pasos a.paso>*{transition:opacity .8s var(--ease) calc(var(--i,0)*.16s + var(--k,0s)),translate 1s var(--ease) calc(var(--i,0)*.16s + var(--k,0s)),color .35s ease 0s}
+.proceso a.paso:is(:hover,:focus-visible) :is(.n,h3,.ir){color:var(--tinta)}
+.proceso a.paso:is(:hover,:focus-visible) p{color:rgba(29,29,27,.75)}
 .proceso a.paso .n,.proceso a.paso h3,.proceso a.paso .ir{color:var(--ac)}
 .proceso a.paso p{color:var(--tx)}
 .paso .ir{display:inline-flex;gap:8px;margin-top:22px;padding-bottom:2px;font:400 15px/1.3 var(--sans);
@@ -602,7 +620,8 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .pie-base a{transition:color .2s}
 .pie-base a:hover{color:var(--papel)}
 /* el wordmark se ajusta al ancho visible */
-.pie-marca-xl{container-type:inline-size;overflow:hidden}
+/* recorta a los costados y abajo (las letras se cortan contra el pie), pero no arriba: el punto de la i con las capas amarilla y violeta sobresale de la caja */
+.pie-marca-xl{container-type:inline-size;clip-path:inset(-50% 0 0 0)}
 /* el wordmark ocupa todo el ancho del viewport: tamaño estimado en cqw y ajustado por JS a la fuente real */
 .footer .wordmark{display:block;width:max-content;margin:0 0 0 50%;transform:translateX(-50%);padding-top:40px;margin-bottom:-.21em;font-size:var(--fs,21.5cqw);line-height:.8;letter-spacing:-.02em;color:var(--papel);white-space:nowrap;
   text-shadow:0 calc(var(--fp,1)*-.045em) 0 var(--amarillo),0 calc(var(--fp,1)*-.09em) 0 var(--violeta);
@@ -663,6 +682,12 @@ html.js:not(.letras) .loader .cuenta{opacity:0}
 .hero .copy{position:fixed;z-index:2;left:calc(var(--sangre) + 120px);top:calc(calc(50vh / var(--z)) - 22px)}
 /* el texto se desenfoca y se apaga apenas arranca el scroll (--c llega a 1 a los 60% de pantalla); el paisaje se apaga apenas cuando lo pisa la Tesis (--d) */
 .hero .copy{filter:blur(calc(var(--c,0)*12px))!important;opacity:calc(1 - var(--c,0))!important}
+/* en todas las escenas el texto no se desenfoca ni se apaga con el scroll: queda quieto y la capa de frente le pasa por delante.
+   El paisaje no se atenúa (armaría un contexto de apilado que deja al frente debajo del texto) y la botonera queda arriba de todo */
+.hero[data-escena] .copy{filter:none!important;opacity:1!important}
+.hero[data-escena] .paisaje{opacity:1}
+.hero .escena .c4{z-index:3}
+.hero div.escenas{z-index:4}
 .hero .paisaje{opacity:calc(1 - var(--d,0)*.35)}
 .hero .copy.ido{visibility:hidden}
 .hero .paisaje{position:absolute;left:calc(-1*var(--sangre));right:calc(-1*var(--sangre));top:0;bottom:0;overflow:hidden;pointer-events:none;background:#7735B9}
@@ -690,23 +715,14 @@ html:not(.cargando) .hero .c4{animation-delay:.45s}
 .hero .copy h1{color:var(--papel)}
 .hero .copy h1 .mark{background:none!important;color:var(--papel)}
 .hero .copy p{font-size:16px;color:var(--papel)}
+/* sombra sutil para despegar el texto blanco de las escenas cargadas */
+.hero .copy h1{text-shadow:0 1px 2px rgba(0,0,0,.25),0 2px 18px rgba(0,0,0,.28)}
+.hero .copy p{text-shadow:0 1px 3px rgba(0,0,0,.45),0 0 12px rgba(0,0,0,.3)}
 .hero .copy>.tag{background:var(--amarillo)}
 .hero .btn.solid{background:var(--papel);color:var(--tinta);border-color:var(--papel)}
 .hero .btn.solid:hover{color:var(--tinta)}
 .hero .btn.ghost{border-color:var(--papel);color:var(--papel);--relleno:var(--papel)}
 .hero .btn.ghost:hover{color:var(--tinta)}
-/* prueba (solo Longevidad): fade de papel desde la izquierda sobre la escena y texto/botones en oscuro, como el frame de Figma.
-   El fade vive dentro de la escena, así entra y se va con ella; el texto cambia de color mientras esa escena está activa (data-escena en .hero) */
-.hero .escena::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
-.hero .escena[data-escena=longevidad]::after{background:linear-gradient(90deg,rgba(250,248,243,.86) calc(var(--sangre) + 420px),rgba(250,248,243,.72) calc(var(--sangre) + 600px),rgba(250,248,243,0) calc(var(--sangre) + 920px))}
-.hero .escena.activa[data-escena=longevidad]::after{opacity:1}
-.hero .copy h1,.hero .copy p{transition:color .8s ease}
-.hero .btn{transition:color .45s var(--ease),background-color .8s ease,border-color .8s ease}
-.hero[data-escena=longevidad] .copy h1,.hero[data-escena=longevidad] .copy h1 .mark,.hero[data-escena=longevidad] .copy p{color:var(--tinta)}
-.hero[data-escena=longevidad] .btn.solid{background:var(--tinta);color:var(--papel);border-color:var(--tinta);--relleno:var(--amarillo)}
-.hero[data-escena=longevidad] .btn.solid:hover{color:var(--tinta)}
-.hero[data-escena=longevidad] .btn.ghost{border-color:var(--tinta);color:var(--tinta);--relleno:var(--tinta)}
-.hero[data-escena=longevidad] .btn.ghost:hover{color:var(--papel)}
 
 /* ===== escenas del hero: cada una es un juego de 4 capas; el chip activo elige cuál se ve.
    Al cambiar, las capas que se van bajan y se apagan; las nuevas suben en cascada (cielo primero, frente al final).
@@ -735,6 +751,8 @@ html:not(.cargando) .hero .c4{animation-delay:.45s}
 @media (min-aspect-ratio:2/1){
   .hero [data-escena=mineria] .c1{--y:-1190px}
   .hero [data-escena=mar] .c4{--y:250px}
+  /* longevidad: el frente (frasco y pastillas) baja para no despegarse del pie del hero */
+  .hero .escena[data-escena=longevidad] .c4{--y:330px}
 }
 /* retina en notebooks: en Minería todas las capas suben un poco (--ry se suma a --y; negativo sube) */
 @media (min-resolution:2dppx) and (max-width:1800px){.hero [data-escena=mineria] .capa{--ry:-80px}
@@ -786,9 +804,6 @@ html:not(.cargando) .hero .escenas{animation:entra-chips 1s cubic-bezier(.16,1,.
 html:not(.abierto) .riel.sobre-hero{background-color:transparent;border-color:transparent}
 html:not(.abierto) .riel.sobre-hero .riel-logo{color:var(--papel)}
 html:not(.abierto) .riel.sobre-hero .riel-menu span{background:var(--papel)}
-/* prueba Longevidad: sobre el fade claro el logo va en tinta */
-html[data-escena=longevidad]:not(.abierto) .riel.sobre-hero .riel-logo{color:var(--tinta)}
-.riel-logo{transition:color .8s ease}
 .riel-cta[hidden]{display:none}
 /* CTA de la barra: oculto mientras la barra está sobre el hero (ahí ya están sus botones) y entra cuando el hero queda atrás */
 .riel-cta{transition:opacity .45s var(--ease),translate .45s var(--ease),visibility .45s}
@@ -829,6 +844,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 </header>
 <div class="menu-fondo" id="menu-fondo"></div>
 <nav class="menu" id="menu" aria-label="Secciones" inert data-lenis-prevent>
+  <img class="menu-hornero" src="img/hornero.webp" alt="" aria-hidden="true" width="800" height="800">
   <ol>
     <li><a href="#fondo"><i>01</i><span>El fondo</span><b>→</b></a></li>
     <li><a href="#como-invertimos"><i>02</i><span>Cómo invertimos</span><b>→</b></a></li>
@@ -1448,6 +1464,17 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();const t0=performance.now();
       (function paso(t){const p=cl((t-t0)/DUR);f(p);if(p<1)requestAnimationFrame(paso)})(t0)},{threshold:.35});
     io.observe(v)})();
+</script>
+<div class="barra-scroll" aria-hidden="true"></div>
+<script>
+/* barra de scroll fina: largo proporcional a lo que se ve y posición según el scroll (el de Lenis si está) */
+(()=>{const b=document.querySelector(".barra-scroll");let t;
+  const pintar=y=>{const H=document.documentElement.scrollHeight,V=innerHeight,bh=Math.max(V/H,.05),max=Math.max(1,H-V);
+    b.style.setProperty("--bh",bh.toFixed(4));b.style.setProperty("--bt",(Math.min(1,Math.max(0,y/max))*(1-bh)).toFixed(4))};
+  const mover=y=>{pintar(y);b.classList.add("activa");clearTimeout(t);t=setTimeout(()=>b.classList.remove("activa"),900)};
+  const unir=()=>window.lenisN?window.lenisN.on("scroll",l=>mover(l.animatedScroll)):addEventListener("scroll",()=>mover(scrollY),{passive:true});
+  addEventListener("resize",()=>pintar(scrollY));addEventListener("load",()=>{pintar(scrollY);unir()});
+})();
 </script>
 </body>
 </html>
