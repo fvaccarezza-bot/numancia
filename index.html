@@ -1255,6 +1255,10 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   btn.addEventListener('click',()=>abrir(!raiz.classList.contains('abierto')));
   $('#menu-fondo').addEventListener('click',()=>abrir(false));
   menu.addEventListener('click',e=>{if(e.target.closest('a'))abrir(false)});
+  /* "Contacto" del menú y del índice del footer: bajan hasta el final de todo (no al arranque de la sección), con la misma curva que el resto de las anclas */
+  $$('#menu a[href="#contacto"],.footer li a[href="#contacto"]').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+    if(raiz.classList.contains('abierto'))abrir(false);
+    requestAnimationFrame(()=>lenis?lenis.scrollTo(lenis.limit,{duration:1.6,easing:t=>t===1?1:1-Math.pow(2,-10*t)}):scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}))}));
   addEventListener('keydown',e=>{if(e.key==='Escape'&&raiz.classList.contains('abierto')){abrir(false);btn.focus()}});
 
   // Sección actual en el índice
