@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba · flecha</title>
+<style>
+:root{--papel:#FAF8F3;--tinta:#1D1D1B;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{overflow-x:hidden;background:var(--papel);color:var(--tinta);font:400 15px/1.4 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;gap:24px;padding:40px 0}
+p.nota{opacity:.55;text-align:center}
+
+/* La escena mide 720×520; todo va en absoluto adentro. El hover dispara el tiro. */
+.flechazo{position:relative;width:720px;height:520px;cursor:crosshair;outline:none}
+.flechazo img{position:absolute;display:block;pointer-events:none;user-select:none}
+.flechazo .isla{left:110px;top:236px;width:520px}
+.flechazo .diana{left:250px;top:14px;width:240px;transform-origin:50% 100%}
+.flechazo .pasto{left:256px;top:304px;width:290px}
+
+/* La flecha: .vuelo está clavado en el centro de la diana y girado según el ángulo del dibujo (29°).
+   Adentro, .corte recorta todo lo que queda "detrás" de la cara de la diana (x<0), así la punta se hunde.
+   .tiro se mueve sobre el eje de la flecha; .vibra la hace temblar desde la punta. */
+.flechazo .vuelo{position:absolute;left:392px;top:135px;width:0;height:0;rotate:-29.07deg;z-index:2}
+.flechazo .corte{position:absolute;left:0;top:-80px;width:900px;height:160px;overflow:hidden}
+.flechazo .tiro{position:absolute;left:0;top:80px;translate:620px 0;opacity:0;
+  transition:translate .45s var(--ease),opacity .3s}
+.flechazo .vibra{transform-origin:0 0}
+.flechazo .vibra img{position:relative;width:220px;left:0;top:-19px;filter:drop-shadow(-5px 9px 3px rgba(40,10,60,.38))}
+/* agujero: una marca oscura donde entra la flecha; aparece con el impacto */
+.flechazo .agujero{position:absolute;left:383px;top:129px;width:18px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,5,40,.75),rgba(30,5,40,.35) 55%,transparent);opacity:0;scale:.3;rotate:-20deg;transition:opacity .2s,scale .2s;z-index:1}
+.flechazo:hover .agujero,.flechazo:focus-visible .agujero{opacity:1;scale:1;transition:opacity .05s .24s,scale .12s .24s var(--ease)}
+
+.flechazo:hover .tiro,.flechazo:focus-visible .tiro{translate:-22px 0;opacity:1;
+  transition:translate .26s cubic-bezier(.55,0,1,.6),opacity .08s}
+.flechazo:hover .vibra,.flechazo:focus-visible .vibra{animation:vibra .7s .26s linear}
+.flechazo:hover .diana,.flechazo:focus-visible .diana{animation:sacude .45s .26s var(--ease)}
+
+@keyframes vibra{
+  0%{rotate:0deg}12%{rotate:4deg}26%{rotate:-3deg}40%{rotate:2deg}55%{rotate:-1.2deg}70%{rotate:.6deg}85%{rotate:-.25deg}100%{rotate:0deg}}
+@keyframes sacude{
+  0%{translate:0 0;rotate:0deg}20%{translate:-5px 0;rotate:-1.2deg}45%{translate:3px 0;rotate:.6deg}70%{translate:-1px 0;rotate:-.2deg}100%{translate:0 0;rotate:0deg}}
+
+@media (prefers-reduced-motion:reduce){
+  .flechazo .tiro,.flechazo:hover .tiro{transition:opacity .2s}
+  .flechazo:hover .vibra,.flechazo:hover .diana{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="flechazo" tabindex="0" aria-label="Flecha clavada en el centro de la diana">
+  <img class="isla" src="img/flecha/isla.webp" alt="">
+  <img class="diana" src="img/flecha/diana.webp" alt="">
+  <span class="agujero"></span>
+  <div class="vuelo"><div class="corte"><div class="tiro"><div class="vibra"><img src="img/flecha/flecha.webp" alt=""></div></div></div></div>
+  <img class="pasto" src="img/flecha/pasto.webp" alt="">
+</div>
+<p class="nota">Pasá el mouse por la escena</p>
+</body>
+</html>

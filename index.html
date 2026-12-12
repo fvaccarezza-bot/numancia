@@ -19,16 +19,16 @@
 <link rel="apple-touch-icon" href="img/favicon/apple-touch-icon.png">
 <meta name="description" content="Fondo de inversión en ciencia aplicada en Latinoamérica. Administrado por Zofingen S.G.">
 <!-- las fuentes del logo del loader se piden antes que todo, así no aparece otra letra por un segundo -->
-<link rel="preload" href="fonts/PPTelegraf-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/PPTelegraf-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/PPTelegraf-Ultrabold.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="fonts/PPTelegraf-Regular.otf" as="font" type="font/otf" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@100;400&display=swap" rel="stylesheet">
 <style>
-/* PP Telegraf (licencia web de Pangram Pangram). Poner los .woff2 en /fonts.
+/* PP Telegraf (licencia web de Pangram Pangram). Busca primero .woff2 y si no, .otf, en /fonts.
    Mientras no estén, se usa Archivo ancho como reemplazo. */
-@font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Ultrabold.woff2") format("woff2");font-weight:800;font-display:swap}
-@font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Ultrabold.woff2") format("woff2"),url("fonts/PPTelegraf-Ultrabold.otf") format("opentype");font-weight:800;font-display:swap}
+@font-face{font-family:"PP Telegraf";src:url("fonts/PPTelegraf-Regular.woff2") format("woff2"),url("fonts/PPTelegraf-Regular.otf") format("opentype");font-weight:400;font-display:swap}
 
 :root{
   --tinta:#1D1D1B; --papel:#FAF8F3; --texto:#45443F;
@@ -85,6 +85,9 @@ section{position:relative}
 .d80{font-size:80px;line-height:.94;letter-spacing:-.03em}
 .d64{font-size:64px;line-height:.96;letter-spacing:-.028em}
 .d36{font-size:36px;line-height:1.05;letter-spacing:-.02em}
+/* todo lo que va en la tipografía de títulos (Telegraf) en minúscula, como el logo: títulos, tarjetas, pasos, servicios y nombres.
+   Solo a la vista: el texto escrito queda con sus mayúsculas para buscadores y lectores de pantalla */
+.display,.reparto .lema,.reparto .nombres b{text-transform:lowercase}
 .d24{font-size:24px;line-height:1.2;letter-spacing:-.01em}
 .sub24{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.25;letter-spacing:-.01em}
 .body20{font-size:20px;line-height:1.5;color:var(--texto)}
@@ -344,7 +347,7 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* islas sueltas de Figma (cuadros de 1024 con fondo transparente) separadas y repartidas a todo el ancho, subiendo apenas en diagonal;
    las de la izquierda quedan delante, como más cerca */
 .hitos-v .isla:nth-of-type(1){left:0px;top:300px;z-index:5}.hitos-v .isla:nth-of-type(2){left:247.5px;top:280px;z-index:4}.hitos-v .isla:nth-of-type(3){left:495px;top:260px;z-index:3}
-.hitos-v .isla:nth-of-type(4){left:742.5px;top:240px;z-index:2}.hitos-v .isla:nth-of-type(5){left:990px;top:220px;z-index:1}
+.hitos-v .isla:nth-of-type(4){left:742.5px;top:240px;z-index:2}.hitos-v .isla:nth-of-type(5),.hitos-v .isla.obj{left:990px;top:220px;z-index:1}
 .hitos-v svg{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:6}
 .hitos-v .linea{fill:none;stroke:var(--agua);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--l,1))}
 .hitos-v .pt{fill:var(--violeta);transform-box:fill-box;transform-origin:center;scale:0;transition:scale .5s cubic-bezier(.3,1.9,.5,1)}
@@ -358,6 +361,26 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 @keyframes halo{from{scale:1;opacity:.7}to{scale:3.2;opacity:0}}
 /* flechazo: la diana se sacude cuando la línea llega al objetivo */
 .hitos-v .isla.pum,.hitos-v.listo .isla.pum{animation:pum .7s cubic-bezier(.3,1.6,.5,1),flota var(--fd) ease-in-out .9s infinite}
+/* objetivo (prueba): la escena va en capas y la flecha es aparte. Cuando la línea llega, la flecha entra sobre su eje (29°),
+   se clava en el centro (lo que pasa de la cara de la diana queda recortado por .corte), tiembla desde la punta y deja la marca;
+   el sacudón de la diana arranca cuando pega (.26s). Medidas en cqw del cuadro del dibujo, así escala igual en mobile */
+.hitos-v figure.isla{margin:0}
+.hitos-v .obj .lienzo{position:relative;display:block;width:100%;height:100%;container-type:size}
+.hitos-v .obj .lienzo>img{display:block;width:100%;height:100%}
+.hitos-v .obj .vuelo{position:absolute;left:54.4%;top:27.5%;width:0;height:0;rotate:-29.07deg;z-index:2}
+.hitos-v .obj .corte{position:absolute;left:0;top:-15cqw;width:170cqw;height:30cqw;overflow:hidden}
+.hitos-v .obj .tiro{position:absolute;left:0;top:15cqw;translate:115cqw 0;opacity:0}
+.hitos-v .obj .vibra{display:block;transform-origin:0 0}
+.hitos-v .obj .vibra img{display:block;position:relative;width:40cqw;top:-3.45cqw;filter:drop-shadow(-2px 4px 1.5px rgba(40,10,60,.38))}
+.hitos-v .obj .agujero{position:absolute;left:calc(54.4% - 1.65cqw);top:calc(27.5% - 1.1cqw);width:3.3cqw;height:2.2cqw;border-radius:50%;z-index:1;
+  background:radial-gradient(closest-side,rgba(30,5,40,.75),rgba(30,5,40,.35) 55%,transparent);rotate:-20deg;opacity:0;scale:.3}
+.hitos-v .obj.tira .tiro{translate:-4cqw 0;opacity:1;transition:translate .26s cubic-bezier(.55,0,1,.6),opacity .08s}
+.hitos-v .obj.tira .vibra{animation:vibra .7s .26s linear}
+.hitos-v .obj.tira .agujero{opacity:1;scale:1;transition:opacity .05s .24s,scale .12s .24s var(--ease)}
+.hitos-v .obj.clavada .tiro{translate:-4cqw 0;opacity:1}
+.hitos-v .obj.clavada .agujero{opacity:1;scale:1}
+.hitos-v .isla.obj.pum,.hitos-v.listo .isla.obj.pum{animation:pum .7s .26s cubic-bezier(.3,1.6,.5,1) backwards,flota var(--fd) ease-in-out 1.16s infinite}
+@keyframes vibra{0%{rotate:0deg}12%{rotate:4deg}26%{rotate:-3deg}40%{rotate:2deg}55%{rotate:-1.2deg}70%{rotate:.6deg}85%{rotate:-.25deg}100%{rotate:0deg}}
 @keyframes pum{0%{rotate:0deg}25%{rotate:-3deg}55%{rotate:2deg}80%{rotate:-1deg}100%{rotate:0deg}}
 /* ya armadas, las islas flotan cada una a su ritmo: distinta duración, altura, deriva lateral y balanceo,
    con un recorrido de tres puntos (no solo sube y baja), así no se ven sincronizadas */
@@ -365,7 +388,7 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .hitos-v .isla:nth-of-type(2),.hitos-v .sombra:nth-of-type(2){--fd:4.3s;--fdel:0.7s;--fa:6px;--fx1:-2.5px;--fx2:1px;--fr:-1.6deg}
 .hitos-v .isla:nth-of-type(3),.hitos-v .sombra:nth-of-type(3){--fd:6.7s;--fdel:0.2s;--fa:11px;--fx1:1.5px;--fx2:2px;--fr:0.8deg}
 .hitos-v .isla:nth-of-type(4),.hitos-v .sombra:nth-of-type(4){--fd:5.1s;--fdel:1.1s;--fa:7px;--fx1:-1px;--fx2:-2.5px;--fr:-1.1deg}
-.hitos-v .isla:nth-of-type(5),.hitos-v .sombra:nth-of-type(5){--fd:4.7s;--fdel:0.45s;--fa:8px;--fx1:2.5px;--fx2:-1px;--fr:1.5deg}
+.hitos-v .isla:nth-of-type(5),.hitos-v .isla.obj,.hitos-v .sombra:nth-of-type(5){--fd:4.7s;--fdel:0.45s;--fa:8px;--fx1:2.5px;--fx2:-1px;--fr:1.5deg}
 .hitos-v.listo .isla{animation:flota var(--fd) ease-in-out var(--fdel) infinite}
 @keyframes flota{0%,100%{transform:none}35%{transform:translate(var(--fx1),calc(var(--fa)*-1)) rotate(var(--fr))}70%{transform:translate(var(--fx2),calc(var(--fa)*-.4)) rotate(calc(var(--fr)*-.7))}}
 /* sombra en el piso bajo cada isla: se achica y aclara cuando la isla sube, así se lee que flota */
@@ -423,6 +446,22 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .cita blockquote{left:70px;top:242px;width:1300px;text-align:center}
 .cita figcaption{left:0;right:0;top:508px;text-align:center;font:400 12px/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase}
 
+/* ---------- CITA PINEADA (desktop) ----------
+   La cita se queda fija arriba de la pantalla y los pilares suben y la tapan.
+   El pin vive dentro de .pisa (cita + pilares): cuando los pilares terminan de pasar, la cita se va con ellos.
+   Mientras la tapan, el contenido de la cita se achica, se apaga y se desenfoca (--pisa de 0 a 1, por JS) */
+@media (min-width:961px){
+  /* se pinea arriba de todo (top 0): con un top mayor, al quedar fija se separaba de Filosofía y por el hueco de arriba se veía el hero */
+  .pisa .cita{position:sticky;top:0}
+  /* va sobre el contenido (frase y nubes), no sobre la sección: si se achicara el fondo amarillo se verían los bordes */
+  .pisa .cita figure,.pisa .cita .nube{scale:calc(1 - var(--pisa,0) * .07);opacity:calc(1 - var(--pisa,0) * .45);filter:blur(calc(var(--pisa,0) * 8px))}
+  .pisa .cita figure{transform-origin:50% 40%}
+  /* la nube de adelante va espejada (scale -1 1): el achique tiene que mantener el espejo */
+  .pisa .cita .nube.izq{scale:calc(-1 * (1 - var(--pisa,0) * .07)) calc(1 - var(--pisa,0) * .07)}
+  /* los pilares tienen que ser al menos tan altos como la cita (760): si no, al soltarse el pin le queda una franja de cielo a la vista arriba */
+  .pisa .areas{height:790px}
+}
+
 /* ---------- ÁREAS ---------- */
 /* sin título: los pilares suben y pisan la franja de la cita, igual que las tarjetas de Filosofía desde arriba */
 .areas{height:700px;overflow:visible;z-index:4}
@@ -434,11 +473,12 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* tarjetas de Figma (588×627): pintura a color pleno arriba y velo con el mismo color saturado de las puertas de contacto
    (#86c5a0 / #be88da), que pasa de casi transparente a sólido donde va el texto */
 /* marco de papel como las tarjetas de Filosofía: el .area es el papel con sombra y el .lienzo (16px adentro) recorta la pintura */
-.area{position:absolute;top:-80px;width:588px;height:627px;background:var(--papel);
+/* pilares con los mismos bordes que las tarjetas de Filosofía (120 a 1320) y el mismo espacio entre tarjetas (42px): al cerrarse la cita quedan una fila arriba de la otra, simétricas */
+.area{position:absolute;top:-80px;width:579px;height:627px;background:var(--papel);
   box-shadow:2px 10px 18px rgba(28,28,26,.14),0 1px 2px rgba(28,28,26,.15)}
 .area .lienzo{position:absolute;inset:16px;overflow:hidden;background:var(--fondo-pilar)}
-.area.vivir{left:118px;--c:134,197,160;--v1:38%;--v2:62%;--fondo-pilar:var(--agua30)}
-.area.producir{left:795px;--c:190,136,218;--v1:38%;--v2:62%;--fondo-pilar:var(--violeta30)}
+.area.vivir{left:120px;--c:134,197,160;--v1:38%;--v2:62%;--fondo-pilar:var(--agua30)}
+.area.producir{left:741px;--c:190,136,218;--v1:38%;--v2:62%;--fondo-pilar:var(--violeta30)}
 .area .foto{position:absolute;max-width:none;pointer-events:none;object-fit:cover}
 .area.vivir .foto{left:-16px;top:-235px;width:684px;height:848px}
 .area.producir .foto{left:-26px;top:-299px;width:607px;height:910px}
@@ -464,6 +504,31 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .mas{height:1200px}
 .mas .tag{left:120px;top:35px}
 .mas h2{left:120px;top:105px;width:900px}
+/* desktop: tira lateral. La sección queda fija una pantalla (.marco con sticky) y los 8 servicios desfilan de derecha a
+   izquierda con el scroll; cuando pasó el último, la página sigue bajando. El alto de la sección lo calcula el JS según el largo de la tira */
+@media (min-width:961px){
+  .mas .marco{position:sticky;top:0;height:calc(100vh / var(--z))}
+  .mas .marco .tag{top:calc(50% - 400px)}
+  .mas .marco h2{top:calc(50% - 330px)}
+  /* el título se va de costado junto con la tira (--corre lo pone el JS; transform y no translate, que lo usa el reveal) */
+  .mas .marco>.tag,.mas .marco>h2{transform:translateX(var(--corre,0px))}
+  /* grano: en vez del de la sección (que con el pin se deslizaba en vertical), uno propio del marco fijo,
+     que se corre en horizontal con la tira */
+  section.mas::before{display:none}
+  .mas .marco::before{content:"";position:absolute;inset:0 calc(-1*var(--sangre));z-index:-1;pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.5) 45%,transparent 90%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.5) 45%,transparent 90%);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .11 0 0 0 0 .1 0 0 0 .9 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size:260px 260px;background-position:var(--corre,0px) 0}
+  /* sin el filete de papel de 1px de las secciones claras: Proceso es oscuro y quedaba como línea blanca sobre el violeta del equipo */
+  section.proceso:not(.hero):not(.pie-links){box-shadow:none}
+  /* Proceso sube una pantalla por encima del final de la tira y la pisa */
+  .mas+.proceso,.mas~.proceso{margin-top:calc(-100vh / var(--z));z-index:3}
+  section.mas .grilla{top:calc(50% - 215px);width:max-content;display:flex;will-change:translate}
+  /* tarjetas más anchas que en la grilla (312): la ilustración gana presencia (pasa de ~264 a ~352px de ancho) */
+  .mas .grilla>div{width:400px;flex:none}
+  .mas .grilla::before{display:none}
+  .mas .grilla>div+div{border-left:1px solid rgba(29,29,27,.12)}
+}
 /* grilla de 8 servicios, 4 por fila, separados por filetes finos; la ilustración es un recuadro provisorio */
 .mas .grilla{position:absolute;left:96px;top:250px;width:1248px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr}
 /* filetes en una capa propia de la grilla (no son bordes de las celdas): quedan quietos y la celda que se levanta pasa por encima */
@@ -573,9 +638,64 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 }
 
 /* ---------- EQUIPO ---------- */
+/* tres capas: la frase llena detrás, la foto encima y otra vez la frase, solo el contorno en tinta, por encima de la foto.
+   Así la foto tapa la frase pero las letras se siguen leyendo dibujadas sobre ella.
+   desktop: sección con pin. El cuadro .reparto queda fijo una pantalla mientras la sección scrollea; con el avance se enciende
+   cada nombre de la lista y cambia la foto. Fondo violeta, frase gigante en tinta detrás y la foto encima.
+   En mobile no hay pin: quedan el título, los grupos y las tarjetas de siempre */
+.reparto .lema,.reparto .retratos,.reparto .nombres{display:none}
+@media (min-width:961px){
+  section.equipo:not(.hero):not(.pie-links){height:calc(560vh / var(--z));background-color:var(--tinta);
+    box-shadow:calc(-1*var(--sangre)) 0 0 var(--tinta),var(--sangre) 0 0 var(--tinta)}
+  section.equipo .tarjetas{display:none}
+  /* el cuadro fijo lleva el violeta y entra como un párpado que se abre: una lente en punta, de borde a borde, que crece desde
+     una línea en el medio hasta cubrir todo (--ojo de 0 a 1, por JS, mientras la sección sube hasta quedar fija) */
+  .reparto{position:sticky;top:0;height:calc(100vh / var(--z));overflow:visible clip;background-color:var(--violeta);
+    box-shadow:calc(-1*var(--sangre)) 0 0 var(--violeta),var(--sangre) 0 0 var(--violeta);
+    clip-path:polygon(-60% 50%,50% calc(50% - var(--ojo,1) * 160%),160% 50%,50% calc(50% + var(--ojo,1) * 160%))}
+  .equipo .reparto .tag{left:120px;top:96px}
+  /* el h2 queda para lectores de pantalla: la frase grande lo reemplaza a la vista */
+  .equipo .reparto h2{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .reparto .lema{display:block;position:absolute;z-index:0;left:108px;top:50%;translate:0 -50%;margin:0;pointer-events:none;
+    font-family:var(--display);font-weight:800;font-stretch:100%;font-size:clamp(96px,calc(16.5vh / var(--z)),150px);line-height:.78;letter-spacing:-.03em;color:var(--tinta)}
+  .reparto .retratos{display:block;position:absolute;left:300px;top:50%;translate:0 -46%;width:300px;aspect-ratio:4/5;z-index:1;background:var(--tinta);/* detrás de la frase: rompe la grilla pero la frase se lee entera */
+    box-shadow:0 2px 4px rgba(28,28,26,.25),0 24px 48px -16px rgba(28,28,26,.45)}
+  /* cambio de foto: la nueva entra con un barrido de abajo hacia arriba con el borde en diagonal, por encima de la anterior,
+     que queda quieta debajo (.prev) hasta que la tapa. Al subir, la foto nueva se asienta de un leve zoom */
+  .reparto .retratos{overflow:hidden}
+  .reparto .retratos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;scale:1.08;
+    clip-path:polygon(0% 100%,100% 118%,100% 118%,0% 100%);
+    transition:clip-path .95s cubic-bezier(.76,0,.24,1),scale 1.4s cubic-bezier(.16,1,.3,1)}
+  .reparto .retratos img.on{z-index:2;scale:1;clip-path:polygon(0% -18%,100% 0%,100% 118%,0% 100%)}
+  /* tramo vacío del final: el cuadro entero de la foto se va con un barrido hacia arriba y queda la frase sola
+     (el recorte es más grande que el cuadro para no cortar su sombra) */
+  .reparto .retratos{clip-path:polygon(-20% -20%,120% -20%,120% 130%,-20% 130%);transition:clip-path .95s cubic-bezier(.76,0,.24,1)}
+  .reparto .retratos.fuera{clip-path:polygon(-20% -20%,120% -38%,120% -38%,-20% -20%)}
+  /* subiendo: la foto escondida espera arriba y barre hacia abajo */
+  .reparto .retratos[data-dir=atras] img:not(.on):not(.prev){clip-path:polygon(0% -18%,100% 0%,100% 0%,0% -18%)}
+  .reparto .retratos img.prev{z-index:1;scale:1;clip-path:polygon(0% -18%,100% 0%,100% 118%,0% 100%);transition:none}
+  .reparto .lado{position:absolute;left:740px;right:120px;top:0;bottom:0;z-index:2}
+  /* ventana de la lista: alta, con los bordes fundidos; la lista se mueve adentro (JS) y el nombre activo queda en la línea del centro */
+  .reparto .ventana{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;
+    -webkit-mask-image:linear-gradient(transparent 18%,#000 38%,#000 62%,transparent 80%);mask-image:linear-gradient(transparent 18%,#000 38%,#000 62%,transparent 80%)}
+  .reparto .nombres{position:absolute;left:0;right:0;top:50%}
+  .reparto .nombres{display:block;list-style:none}
+  .reparto .nombres li{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:9px 0}
+  .reparto .nombres li{color:rgba(250,248,243,.4);transition:color .5s var(--ease)}
+  .reparto .nombres li.on{color:var(--papel)}
+  /* el nombre encendido se corre apenas a la derecha; el rol queda en su lugar */
+  .reparto .nombres b{transition:translate .6s var(--ease)}
+  .reparto .nombres li.on b{translate:10px 0}
+  .reparto .nombres b{font-family:var(--display);font-weight:800;font-stretch:118%;font-size:28px;line-height:1.1;letter-spacing:-.01em}
+  .reparto .nombres span{font:400 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:right}
+  /* comité, asesores y alianzas: debajo de la lista, en tres columnas finas */
+  /* grupos fijos abajo de la columna, fuera de la ventana que se mueve */
+  .equipo .lado .grupos{position:absolute;left:0;right:0;top:auto;bottom:64px;width:auto;margin:0;grid-template-columns:repeat(3,1fr);gap:20px}
+  .equipo .lado .grupos>div{border-top-color:rgba(250,248,243,.25)}
+  .equipo .lado .grupos h3{color:rgba(250,248,243,.6)}
+  .equipo .lado .grupos p{width:auto;font-size:14px;color:var(--papel)}
+}
 .equipo{height:780px;overflow:visible clip}
-/* círculo grande, corrido a la derecha (el degradé se pierde hacia ese lado, así que el corte no se nota) y por encima del centro de las tarjetas */
-.equipo .circulo{left:880px;top:0;width:760px;height:760px;pointer-events:none}
 .equipo .tag{left:120px;top:175px}
 .equipo h2{left:120px;top:230px;width:max-content}
 /* comité, asesores y alianzas: grupos separados por una raya fina */
@@ -586,21 +706,12 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* tarjetas: foto entintada (multiply sobre el color de cada uno), nombre, rol, raya y foco */
 .equipo .tarjetas{position:absolute;left:598px;top:230px;display:grid;grid-template-columns:repeat(4,186px);gap:12px;list-style:none}
 .miembro{background:#fff;padding:8px 8px 24px;filter:drop-shadow(2px 9px 8px rgba(28,28,26,.14)) drop-shadow(0 1px 1px rgba(28,28,26,.15));transition:translate .5s var(--ease)}
-/* mazo: las tarjetas arrancan apiladas sobre la primera, apenas corridas y giradas.
-   Al entrar en pantalla con el scroll se despliegan hacia la derecha, una sola vez (JS agrega .abiertas y no la saca) */
-.tarjetas .miembro{position:relative;z-index:calc(10 - var(--n));
-  transform:translateX(calc(var(--n)*-186px)) rotate(var(--g));
-  transition:transform calc(1.1s + var(--n)*.15s) cubic-bezier(.33,0,.15,1) calc(var(--n)*30ms),translate .5s var(--ease);will-change:transform}
-.tarjetas .miembro:nth-child(1){--n:0;--g:-1.5deg}
-.tarjetas .miembro:nth-child(2){--n:1;--g:2deg}
-.tarjetas .miembro:nth-child(3){--n:2;--g:-3deg}
-.tarjetas .miembro:nth-child(4){--n:3;--g:3.5deg}
-.tarjetas.abiertas .miembro{transform:none}
+.tarjetas .miembro{position:relative}
 /* hover (ya desplegadas): el mismo relieve que el resto de las tarjetas: luz arriba/izquierda, sombra abajo/derecha,
    leve crecimiento e inclinación mínima hacia el mouse (--rx/--ry). La sombra va con drop-shadow como la de reposo.
    Selector con más peso que .js .tarjetas .miembro.rv para que use esta transición y no la del abanico */
 @media (hover:hover){
-  .equipo .tarjetas.abiertas li.miembro:hover{z-index:20;
+  .equipo .tarjetas li.miembro:hover{z-index:20;
     transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.03);
     filter:drop-shadow(-5px -5px 10px rgba(255,255,255,.8)) drop-shadow(8px 14px 18px rgba(29,29,27,.18)) drop-shadow(2px 3px 4px rgba(29,29,27,.1));
     box-shadow:inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(29,29,27,.06);
@@ -616,7 +727,10 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .miembro .foco{margin:10px 2px 0;font-size:14px;line-height:1.4;color:var(--texto)}
 
 /* ---------- CONTACTO ---------- */
-.contacto{height:639px;overflow:visible clip}
+.contacto{height:799px;overflow:visible clip}
+/* contacto no lleva el filete de papel de 1px hacia abajo que tienen las secciones (tapa costuras entre secciones claras):
+   acá abajo viene el footer oscuro y ese pixel se veía como una franjita blanca debajo de las macetas */
+section.contacto:not(.hero):not(.pie-links){box-shadow:calc(-1*var(--sangre)) 0 0 var(--papel),var(--sangre) 0 0 var(--papel)}
 /* plantines de Figma (esquinero) espejados, abajo a la izquierda, pegados al borde de la pantalla y detrás de las tarjetas */
 .contacto .plantines{position:absolute;left:calc(-1*var(--sangre));bottom:0;width:680px;height:680px;scale:-1 1;z-index:-1;pointer-events:none}
 /* capa de atrás de Figma (hojitas, semillas y dientes de león sueltos), mismo encuadre que las macetas y en multiply sobre el papel.
@@ -630,8 +744,8 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .puerta::before{content:"";position:absolute;inset:0;background:var(--tinta);opacity:.82;border-radius:50% 50% 0 0/100% 100% 0 0;translate:0 105%;transition:translate .8s var(--ease),border-radius .8s var(--ease)}
 .puerta:hover::before,.puerta:focus-visible::before{translate:0 0;border-radius:0}
 /* fondos pintados de Figma (Frame 89 y 90): el degradé de color tapa la pintura a la izquierda, donde va el texto */
-.puerta.a{top:60px;--c:var(--violeta60);background:linear-gradient(90deg,#be88da,rgba(150,62,202,.2)),url("img/cta-cientificos.jpg") 0 0/100% 100%}
-.puerta.b{top:350px;--c:var(--agua);background:linear-gradient(90deg,#86c5a0,rgba(134,197,160,.1)),url("img/cta-inversores.jpg") 0 0/100% 100%}
+.puerta.a{top:140px;--c:var(--violeta60);background:linear-gradient(90deg,#be88da,rgba(150,62,202,.2)),url("img/cta-cientificos.jpg") 0 0/100% 100%}
+.puerta.b{top:430px;--c:var(--agua);background:linear-gradient(90deg,#86c5a0,rgba(134,197,160,.1)),url("img/cta-inversores.jpg") 0 0/100% 100%}
 .puerta .tag{position:absolute;left:40px;top:30px;transition:translate .6s var(--ease)}
 .puerta:hover .tag{translate:4px -2px}
 .puerta h3,.puerta p,.puerta .accion{transition:color .5s var(--ease) .05s}
@@ -709,8 +823,6 @@ html.js:not(.letras) .loader .cuenta{opacity:0}
 :root{--ease:cubic-bezier(.22,1,.36,1)}
 .js .rv{transition:opacity 1.1s var(--ease) var(--d,0s),translate 1.1s var(--ease) var(--d,0s),scale 1.6s var(--ease) var(--d,0s),
   background-size 1.2s var(--ease) var(--d,0s),transform .3s}
-/* las tarjetas del equipo tienen su propio despliegue lento: sin esto, el transform .3s del reveal lo pisa */
-.js .tarjetas .miembro.rv{transition:opacity 1.1s var(--ease) var(--d,0s),translate .5s var(--ease),transform calc(.7s + var(--n)*.08s) cubic-bezier(.33,0,.15,1) calc(var(--n)*25ms)}
 .js .rv-up:not(.in){opacity:0;translate:0 24px}
 .js .rv-fade:not(.in){opacity:0}
 .js .rv-mark:not(.in){background-size:0% 100%}
@@ -752,6 +864,10 @@ html.js:not(.letras) .loader .cuenta{opacity:0}
 .hero .c2{--y:50px;--k:.62}
 .hero .c3{--y:100px;--k:.3}
 .hero .c4{--y:420px;--k:-.12}
+/* leve zoom con el parallax: mientras se scrollea el hero (--zp de 0 a 1), cada capa se agranda apenas, más cuanto más cerca está
+   (cielo 2%, frente 8%), anclada abajo. --sx es el espejo de las escenas que van dadas vuelta (longevidad): el zoom lo respeta */
+.hero .capa{transform-origin:50% 100%;scale:calc(var(--sx,1) * (1 + var(--zp,0) * var(--zk,0))) calc(1 + var(--zp,0) * var(--zk,0))}
+.hero .c1{--zk:.02}.hero .c2{--zk:.04}.hero .c3{--zk:.06}.hero .c4{--zk:.08}
 
 /* la Tesis sube y se solapa sobre el pie del paisaje: así no se ve dónde termina cada capa */
 
@@ -801,6 +917,24 @@ html:not(.cargando) .hero .c4{animation-delay:.45s}
 .hero [data-escena=mar] .c2{--y:calc(-210px + 11.6%)}
 .hero [data-escena=mar] .c3{--y:-60px;--k:.5}
 .hero [data-escena=mar] .c4{--y:230px}
+/* desktop normal (ni mobile, ni retina de notebook, ni ultrawide): las capas de adelante (no el cielo) suben 150px sobre sus valores de siempre */
+@media (min-width:961px) and (max-aspect-ratio:12/5) and (max-resolution:1.99dppx),(min-width:1801px) and (max-aspect-ratio:12/5){
+  .hero [data-escena=mineria] .c2{--y:-100px}
+  .hero [data-escena=mineria] .c3{--y:-50px}
+  .hero [data-escena=mineria] .c4{--y:270px}
+  /* longevidad: sus valores propios están más abajo en el archivo, por eso acá van con .escena (más específicos) */
+  .hero .escena[data-escena=longevidad] .c2{--y:-570px}
+  .hero .escena[data-escena=longevidad] .c3{--y:-150px}
+  .hero .escena[data-escena=longevidad] .c4{--y:200px}
+  /* pesca (mar): c2 y c3 suben 75px */
+  .hero .escena[data-escena=mar] .c2{--y:calc(-285px + 11.6%)}
+  .hero .escena[data-escena=mar] .c3{--y:-135px}
+  .hero .escena[data-escena=mar] .c4{--y:180px}
+  /* cómputo: usa los valores base (50 / 100 / 420) y sube 350px */
+  .hero .escena[data-escena=computo] .c2{--y:-300px}
+  .hero .escena[data-escena=computo] .c3{--y:-250px}
+  .hero .escena[data-escena=computo] .c4{--y:180px}
+}
 /* ultrawide (21:9, más ancho que 2.4:1): valores propios por escena. Con 2:1 entraba también un 1920×1080 con la barra del navegador */
 @media (min-aspect-ratio:12/5){
   .hero [data-escena=mineria] .c1{--y:-1190px}
@@ -818,11 +952,11 @@ html:not(.cargando) .hero .c4{animation-delay:.45s}
   /* Agro: el campo con el silo y la línea de árboles suben juntos 50px */
   .hero [data-escena=agro] :is(.c2,.c3){--ry:-50px}}
 /* posiciones propias de la escena longevidad (todas las capas espejadas) */
-.hero [data-escena=longevidad] .capa{scale:-1 1}
+.hero [data-escena=longevidad] .capa{--sx:-1}
 .hero [data-escena=longevidad] .c1{--y:-400px;-webkit-mask-image:none;mask-image:none}
 .hero [data-escena=longevidad] .c2{--y:-420px;--k:.85}
 /* el frente (frasco y pastillas) va sin espejar: las pastillas quedan a la derecha */
-.hero [data-escena=longevidad] .c4{--y:250px;scale:none}
+.hero [data-escena=longevidad] .c4{--y:250px;--sx:1}
 /* escena computo (Puna: radiotelescopios, guanacos y observatorio): mismo esquema que minería (paisaje abajo, el frente
    sube y tapa el texto al bajar). El cielo violeta usa la posición y el fundido por defecto */
 /* posiciones propias de la escena agro */
@@ -949,6 +1083,8 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   .hero .c4{--k:-.15!important}
   /* la capa de adelante más abajo, para que tape menos (lo que sobra abajo lo recorta el hero) */
   .hero .escena .capa.c4{top:16svh!important}
+  /* cómputo: el fondo (montañas y salar) sube 150px */
+  .hero .escena[data-escena=computo] .capa.c2{top:-150px!important}
   /* longevidad: adelante va la capa de desktop (frasco, placa y pastillas), apoyada abajo y corrida para que se vean las pastillas */
   .hero .escena[data-escena=longevidad] .capa.c4{--k:0!important;top:auto!important;bottom:0!important;left:auto;right:0;width:180vw;height:auto;object-fit:fill}
   /* sin polvo de luz en mobile */
@@ -992,15 +1128,19 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   .hero .ctas .btn{width:min(340px,100%);height:40px;justify-content:center;background:var(--papel);color:var(--tinta);border-color:var(--papel)}
   .hero .ctas .btn:hover{color:var(--tinta)}
 
-  /* tesis */
-  .tesis .copy{text-align:left}
-  .tesis h2{margin:20px 0 0}
-  .tesis p{margin:16px 0 0}
+  /* tesis: bloque centrado y título más grande, del ancho justo para que "La ciencia está." entre en un renglón
+     (la línea más larga mide ~9 veces el tamaño de letra) */
+  .tesis .copy{text-align:center}
+  .tesis h2{margin:20px auto 0}
+  .page section:not(.hero).tesis h2{width:auto;font-size:clamp(30px,calc((100vw - 40px) / 9),46px);line-height:1.02}
+  .tesis p{margin:16px auto 0}
 
   /* objetivos: cada fila en columna (número, texto, lista) */
   .objetivos .filas{margin-top:28px}
   .objetivos .filas::before{display:none}
   .objetivos .fila{grid-template-columns:1fr;height:auto;padding:28px 0;border-top:1px solid rgba(29,29,27,.12)}
+  /* sin filete arriba de la primera fila: ya la separa la etiqueta de la sección */
+  .objetivos .fila:first-child{border-top:0}
   .objetivos .fila>*,.objetivos .fila>*+*,.objetivos .fila>.num{padding:0;border:0}
   .objetivos .num{order:-1;font-size:72px;margin-bottom:16px}
   .objetivos .txt h3{white-space:normal}
@@ -1014,6 +1154,9 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   .hitos-v .sombra{width:calc(var(--s,170px)*.88);height:22px}
   .banda-copy{text-align:left;padding-top:20px;border-top:1px solid rgba(29,29,27,.12)}
   .banda-copy :is(h3,p){white-space:normal}
+  /* en mobile el cierre de objetivos deja de ser una nota en mono: el título pasa a la tipo de títulos y la bajada a texto común */
+  .banda-copy h3{font:800 24px/1.15 var(--display);font-stretch:118%;letter-spacing:-.01em;text-transform:none;color:var(--tinta)}
+  .banda-copy p{margin-top:10px;font:400 16px/1.5 var(--sans);letter-spacing:0;text-transform:none}
 
   /* filosofía: tarjetas una debajo de otra */
   .filosofia .bajada{margin-top:16px}
@@ -1067,7 +1210,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   .equipo .grupos{position:relative;left:auto;top:auto;width:auto;margin-top:28px}
   .equipo .grupos p{width:auto}
   .equipo .tarjetas{position:relative;left:auto;top:auto;margin-top:36px;grid-template-columns:1fr 1fr;gap:12px}
-  .tarjetas .miembro,.tarjetas.abiertas .miembro{transform:none}
+  .tarjetas .miembro{transform:none}
   .miembro .foto{height:auto;aspect-ratio:170/190}
   .miembro h3{min-height:0}
 
@@ -1247,7 +1390,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   </div>
   <div class="abs hitos-v" role="img" aria-label="Capital inicial, hito 01, hito 02, hito 03 y objetivo">
     <span class="sombra"></span><span class="sombra"></span><span class="sombra"></span><span class="sombra"></span><span class="sombra"></span>
-    <img class="isla" src="img/hito-1.png" alt=""><img class="isla" src="img/hito-2.png" alt=""><img class="isla" src="img/hito-3.png" alt=""><img class="isla" src="img/hito-4.png" alt=""><img class="isla" src="img/hito-5.png" alt="">
+    <img class="isla" src="img/hito-1.png" alt=""><img class="isla" src="img/hito-2.png" alt=""><img class="isla" src="img/hito-3.png" alt=""><img class="isla" src="img/hito-4.png" alt=""><figure class="isla obj"><span class="lienzo"><img src="img/flecha/hito-5-escena.webp" alt=""><span class="agujero"></span><span class="vuelo"><span class="corte"><span class="tiro"><span class="vibra"><img src="img/flecha/flecha.webp" alt=""></span></span></span></span></span></figure>
     <svg viewBox="0 0 1200 564" aria-hidden="true">
       <path class="linea" pathLength="1" d="M105 280L352.5 257.5L600 235L847.5 212.5L1095 190"/>
       <circle class="halo" cx="105" cy="280" r="6"/><circle class="halo" cx="352.5" cy="257.5" r="6"/><circle class="halo" cx="600" cy="235" r="6"/><circle class="halo" cx="847.5" cy="212.5" r="6"/><circle class="halo" cx="1095" cy="190" r="6"/>
@@ -1284,6 +1427,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 </section>
 
 <!-- CITA -->
+<div class="pisa">
 <section class="cita bleed">
   <img class="nube atras" src="img/nubes-pajaros.png" alt="" aria-hidden="true" loading="lazy">
   <img class="nube izq" src="img/nubes.png" alt="" aria-hidden="true" loading="lazy">
@@ -1317,9 +1461,11 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   </div>
   <p class="abs invita">¿Tu tecnología encaja en uno de estos pilares?<a href="#contacto">Presentá tu proyecto <span>→</span></a></p>
 </section>
+</div>
 
 <!-- MÁS ALLÁ DEL CAPITAL -->
 <section class="mas">
+  <div class="marco">
   <span class="tag abs"><b>#5</b>· Qué sumamos</span>
   <h2 class="abs display d64">Más allá <span class="mark">del capital.</span></h2>
   <div class="grilla">
@@ -1331,6 +1477,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     <div><span>06</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-6.png" alt=""></div><h3 class="display d24">Estructura corporativa y legal</h3><p class="body16">Gobierno, acuerdos y due diligence.</p></div>
     <div><span>07</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-7.png" alt=""></div><h3 class="display d24">Acceso a capital</h3><p class="body16">Conexión con inversores y financiamiento no dilutivo.</p></div>
     <div><span>08</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-8.png" alt=""></div><h3 class="display d24">Talento</h3><p class="body16">Equipo técnico y de gestión.</p></div>
+  </div>
   </div>
 </section>
 
@@ -1369,12 +1516,28 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 
 <!-- EQUIPO -->
 <section class="equipo" id="equipo">
+  <div class="reparto">
   <span class="tag abs"><b>#8</b>· Equipo</span>
   <h2 class="abs display d64">Quiénes hacen <br><span class="mark">Numancia.</span></h2>
+  <p class="lema" aria-hidden="true">Buena<br>ciencia<br>merece<br>buenos<br>equipos.</p>
+  <div class="retratos fuera" aria-hidden="true"><img class="on" src="img/equipo-1.jpg" width="640" height="800" alt=""><img src="img/equipo-2.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-3.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-4.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-5.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-6.jpg" width="640" height="800" alt="" loading="lazy"></div>
+  <div class="lado">
+  <div class="ventana">
+  <ol class="nombres">
+    <li><b>Tomás Echeverría</b><span>Director de inversiones</span></li>
+    <li><b>Martín Aguirre</b><span>Due diligence científica</span></li>
+    <li><b>Valentina Rocha</b><span>Finanzas y riesgo</span></li>
+    <li><b>Diego Salvatierra</b><span>Desarrollo de negocios</span></li>
+    <li><b>Lucía Ferraro</b><span>Legales y estructura</span></li>
+    <li><b>Joaquín Ibarra</b><span>Programa científico</span></li>
+  </ol>
+  </div>
   <div class="grupos">
     <div><h3>Comité de inversión</h3><p>Carolina Méndez · Andrés Villalba · Julieta Ortiz</p></div>
     <div><h3>Asesores técnicos</h3><p>Dra. Paula Sosa · Dr. Ignacio Ruiz · Dra. Camila Benítez</p></div>
     <div><h3>Alianzas con instituciones</h3><p>Buscamos alianzas con institutos científicos de primer nivel.</p></div>
+  </div>
+  </div>
   </div>
   <ul class="tarjetas">
     <li class="miembro" style="--c:var(--agua)"><div class="foto"><img src="img/equipo-1.jpg" width="640" height="800" alt="Tomás Echeverría"></div>
@@ -1389,6 +1552,12 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     <li class="miembro" style="--c:var(--agua)"><div class="foto"><img src="img/equipo-4.jpg" width="640" height="800" alt="Diego Salvatierra"></div>
       <h3 class="display d24">Diego Salvatierra</h3><p class="rol">Desarrollo de negocios</p><span class="regla"></span>
       <p class="foco">Socios industriales · Clientes · Alianzas</p></li>
+    <li class="miembro" style="--c:var(--violeta60)"><div class="foto"><img src="img/equipo-5.jpg" width="640" height="800" alt="Lucía Ferraro"></div>
+      <h3 class="display d24">Lucía Ferraro</h3><p class="rol">Legales y estructura</p><span class="regla"></span>
+      <p class="foco">Acuerdos · Gobierno · Due diligence legal</p></li>
+    <li class="miembro" style="--c:var(--amarillo30)"><div class="foto"><img src="img/equipo-6.jpg" width="640" height="800" alt="Joaquín Ibarra"></div>
+      <h3 class="display d24">Joaquín Ibarra</h3><p class="rol">Programa científico</p><span class="regla"></span>
+      <p class="foco">Consejo científico · Validación · Laboratorios</p></li>
   </ul>
 </section>
 
@@ -1505,10 +1674,50 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
         f.append(pal)});
       n.replaceWith(f)})}
 
-  /* ---------- equipo: el mazo se despliega la primera vez que se pasa el mouse ---------- */
-  const mazo=$('.equipo .tarjetas');
-  /* el mazo se despliega solo al llegar con el scroll (una vez) */
-  if(mazo){const ioM=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>mazo.classList.add('abiertas'),250);ioM.disconnect()}},{threshold:.5});ioM.observe(mazo)}
+  /* ---------- tira lateral de "Más allá" (desktop): la sección mide una pantalla + el largo que le sobra a la tira;
+     el scroll vertical dentro de ese tramo se traduce en corrimiento horizontal ---------- */
+  (()=>{const sec=$('section.mas'),marco=sec&&sec.querySelector('.marco'),tira=sec&&sec.querySelector('.grilla');if(!tira)return;let dist=0;
+    const medir=()=>{if(innerWidth<=960){sec.style.height='';tira.style.translate='';marco.style.removeProperty('--corre');marco.style.scale='';marco.style.opacity='';marco.style.filter='';dist=0;return}
+      /* alto: pantalla fija + tira (con 120px de respiro a cada lado) + una pantalla más en la que Proceso sube y la pisa */
+      dist=Math.max(0,tira.offsetWidth-1248);sec.style.height='calc(200vh / var(--z) + '+(dist+240)+'px)';mover()};
+    const mover=()=>{if(!dist)return;const r=sec.getBoundingClientRect(),h=marco.getBoundingClientRect().height,tot=r.height-h;if(tot<=0)return;
+      const hL=marco.offsetHeight,largo=dist+240,y=Math.min(1,Math.max(0,-r.top/tot))*(largo+hL);
+      const k=Math.min(1,Math.max(0,(y-120)/dist));tira.style.translate=(-k*dist).toFixed(1)+'px 0';marco.style.setProperty('--corre',(-k*dist).toFixed(1)+'px');
+      /* tramo final: mientras Proceso la tapa, lo que queda fijo se achica apenas y se apaga */
+      const c=Math.min(1,Math.max(0,(y-largo)/hL));marco.style.scale=(1-c*.07).toFixed(4);marco.style.opacity=(1-c*.45).toFixed(3);marco.style.filter=c>0?'blur('+(c*8).toFixed(2)+'px)':''};
+    addEventListener('scroll',mover,{passive:true});addEventListener('resize',medir);addEventListener('load',medir);medir()})();
+
+  /* ---------- cita pineada (desktop): --pisa = cuánto taparon los pilares (0 a 1) ---------- */
+  (()=>{const cita=$('.pisa .cita'),areas=$('.pisa .areas');if(!cita||!areas)return;
+    const upd=()=>{if(innerWidth<=960){cita.style.removeProperty('--pisa');return}
+      const a=areas.getBoundingClientRect(),c=cita.getBoundingClientRect(),v=Math.min(1,Math.max(0,(c.bottom-a.top)/c.height));cita.style.setProperty('--pisa',v.toFixed(3))};
+    addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})();
+
+  /* ---------- equipo (desktop): según cuánto se scrolleó la sección con pin, se enciende un nombre y cambia la foto ---------- */
+  (()=>{const rep=$('.equipo .reparto');if(!rep)return;const sec=rep.parentElement,box=rep.querySelector('.retratos'),li=[...rep.querySelectorAll('.nombres li')],im=[...rep.querySelectorAll('.retratos img')];let cur=-1;
+    const ol=rep.querySelector('.nombres');
+    const upd=()=>{if(innerWidth<=960||!li.length)return;const r=sec.getBoundingClientRect(),h=rep.getBoundingClientRect().height,tot=r.height-h;if(tot<=0)return;
+      /* párpado: se abre mientras la sección sube desde el pie de la pantalla hasta quedar fija */
+      const ojo=Math.min(1,Math.max(0,1-r.top/h));rep.style.setProperty('--ojo',(ojo*ojo*(3-2*ojo)).toFixed(4));
+      /* un tramo vacío al principio y otro al final: la frase se lee sola antes y después; en el medio, las n personas */
+      const n=li.length,p=Math.min(.999,Math.max(0,-r.top/tot)),i=Math.floor(p*(n+2))-1;
+      /* la lista corre con el scroll: llega desde abajo, pasa cada nombre por la línea del centro y se va por arriba */
+      const q=p*(n+2)-.5;ol.style.translate='0 '+(-q*li[0].offsetHeight).toFixed(1)+'px';
+      if(i===cur)return;const venia=cur;cur=i;
+      li.forEach((e,k)=>e.classList.toggle('on',k===i));
+      box.classList.toggle('fuera',i<0||i>=n);if(i<0||i>=n)return;
+      /* volviendo de un tramo vacío: si la foto de esa persona ya está puesta, solo vuelve el cuadro */
+      if((venia>=n||venia<0)&&im[i]&&im[i].classList.contains('on'))return;
+      /* la que estaba queda debajo (.prev) y la nueva barre por encima. La nueva se reinicia escondida sin transición
+         (si venía de ser .prev ya estaba a la vista y no barría). Bajando barre de abajo hacia arriba; subiendo, al revés */
+      const ant=im.find(e=>e.classList.contains('on')),nueva=im[i];if(!nueva)return;
+      box.dataset.dir=im.indexOf(ant)>i?'atras':'adelante';
+      im.forEach(e=>{if(e!==ant)e.classList.remove('prev')});
+      if(ant&&ant!==nueva){ant.classList.remove('on');ant.classList.add('prev')}
+      nueva.classList.remove('prev','on');nueva.style.transition='none';void nueva.offsetWidth;nueva.style.transition='';void nueva.offsetWidth;
+      nueva.classList.add('on')};
+    addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})();
+
 
   /* ---------- polvo del hornero (menú): motas que suben y se mecen despacio, aparecen y se apagan solas.
      Corre solo mientras el menú está abierto; con movimiento reducido no se dibuja */
@@ -1735,7 +1944,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   const tipos=[
     ['.copy>*,section>.tag,section>h2,.cita blockquote,.cita figcaption,.objetivos .fila,.banda-copy,'+
      '.area,.mas .grilla>div,.puerta,.copia,.equipo .grupos>div,.miembro','up'],
-    ['.objetivos img:not(.isla),.donde .mapa','fade'],
+    ['.objetivos img:not(.isla,.isla *),.donde .mapa','fade'],
     ['.mark','mark']
   ];
   const extra={mark:.3,fade:.1};
@@ -1787,7 +1996,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     // mobile: la altura de pantalla se toma fija (100svh) para que no salte cuando la barra del navegador se esconde o aparece
     const sonda=document.createElement("div");sonda.style.cssText="position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(sonda);const movil=matchMedia("(max-width:960px)");
     const f=y=>{y=Math.round(y);if(y===ultimo)return;ultimo=y;const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,innerHeight=movil.matches?sonda.offsetHeight:window.innerHeight/z;y=y/z;const H=hero.offsetHeight;
-      const P=H-innerHeight;hero.style.setProperty("--sy",Math.min(Math.max(0,y),P)+"px");const sz=Math.min(Math.max(0,y-P),innerHeight);if(pie){const F=pie.offsetHeight,T=pie.offsetTop-y;pie.style.setProperty("--telon",(F<=innerHeight?Math.max(-pie.previousElementSibling.offsetHeight,Math.min(0,innerHeight-F-T)):0).toFixed(1)+"px")}hero.style.setProperty("--sz",sz+"px");hero.style.setProperty("--d",(sz/innerHeight).toFixed(3));hero.style.setProperty("--c",Math.min(1,Math.max(0,y)/(innerHeight*.6)).toFixed(3));copia.classList.toggle('ido',y>H);riel&&riel.classList.toggle('sobre-hero',sz<innerHeight-56);chips&&chips.classList.toggle('ido',y>H)};
+      const P=H-innerHeight;hero.style.setProperty("--sy",Math.min(Math.max(0,y),P)+"px");hero.style.setProperty("--zp",(P>0?Math.min(Math.max(0,y),P)/P:0).toFixed(4));const sz=Math.min(Math.max(0,y-P),innerHeight);if(pie){const F=pie.offsetHeight,T=pie.offsetTop-y;pie.style.setProperty("--telon",(F<=innerHeight?Math.max(-pie.previousElementSibling.offsetHeight,Math.min(0,innerHeight-F-T)):0).toFixed(1)+"px")}hero.style.setProperty("--sz",sz+"px");hero.style.setProperty("--d",(sz/innerHeight).toFixed(3));hero.style.setProperty("--c",Math.min(1,Math.max(0,y)/(innerHeight*.6)).toFixed(3));copia.classList.toggle('ido',y>H);riel&&riel.classList.toggle('sobre-hero',sz<innerHeight-56);chips&&chips.classList.toggle('ido',y>H)};
     if(window.lenisN)window.lenisN.on('scroll',l=>f(l.animatedScroll));else addEventListener('scroll',()=>f(scrollY),{passive:true});
     addEventListener('resize',()=>{ultimo=-1;f(scrollY)});f(scrollY)})();
 </script>
@@ -1822,7 +2031,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   (()=>{const v=document.querySelector(".hitos-v");if(!v)return;
     const islas=[...v.querySelectorAll(".isla")],sombras=[...v.querySelectorAll(".sombra")],pts=[...v.querySelectorAll(".pt")],halos=[...v.querySelectorAll(".halo")],ets=[...v.querySelectorAll(".et")],linea=v.querySelector(".linea");
     const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches&&!document.documentElement.classList.contains("anim");
-    if(quieto){[...pts,...ets].forEach(e=>e.classList.add("on"));return}
+    if(quieto){[...pts,...ets].forEach(e=>e.classList.add("on"));islas[4].classList.add("clavada");return}
     const cl=x=>Math.min(1,Math.max(0,x)),back=t=>{const c=1.15;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
     // vértices de la línea en fracción del largo, para encender cada punto justo cuando la línea pasa
     let P=[[105,280],[352.5,257.5],[600,235],[847.5,212.5],[1095,190]];
@@ -1848,7 +2057,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
       const lt=cl((p-.08)/.8),l=lt*lt*(3-2*lt);set(linea,"--l",l.toFixed(4),20);
       let a=-1;L.forEach((x,i)=>{const on=l>=x-.001&&p>.08;pts[i].classList.toggle("on",on);ets[i].classList.toggle("on",on);if(on)a=i});
       if(a!==activo){halos.forEach((h,i)=>h.classList.toggle("on",i===a));activo=a}
-      if(l>=1&&!pum){pum=true;islas[4].classList.add("pum")}
+      if(l>=1&&!pum){pum=true;islas[4].classList.add("pum","tira")}
       v.classList.toggle("listo",p>=1)};
     f(0);
     // hover: marca la isla, su sombra, su rótulo y su punto
