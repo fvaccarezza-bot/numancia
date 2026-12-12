@@ -447,30 +447,23 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .cita figcaption{left:0;right:0;top:508px;text-align:center;font:400 12px/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase}
 
 /* ---------- TESIS PINEADA (desktop) ----------
-   La Tesis va alineada a la derecha. Cuando llega arriba queda fija y los objetivos suben y la tapan, como la Tesis al hero;
+   Cuando la Tesis llega arriba queda fija y los objetivos suben y la tapan, como la Tesis al hero;
    mientras tanto el texto sube más lento que la página (parallax, --tapa de 0 a 1 por JS). El pin vive dentro de .tapa (tesis + objetivos) */
 @media (min-width:961px){
   .tapa .tesis{position:sticky;top:0;z-index:2}
   .tapa .objetivos{z-index:3}
-  .tapa .tesis .copy{left:auto;right:120px;transform:translateY(-50%);text-align:right;translate:0 calc(var(--tapa,0) * -140px)}
-  .tapa .tesis h2{margin:24px 0 0 auto}
-  .tapa .tesis p{margin:12px 0 0 auto}
+  .tapa .tesis .copy{translate:0 calc(var(--tapa,0) * -140px)}
 }
 /* ---------- CITA PINEADA (desktop) ----------
    La cita se queda fija arriba de la pantalla y los pilares suben y la tapan.
    El pin vive dentro de .pisa (cita + pilares): cuando los pilares terminan de pasar, la cita se va con ellos.
-   Mientras la tapan, el contenido de la cita se achica, se apaga y se desenfoca (--pisa de 0 a 1, por JS) */
+   Mientras la tapan, el contenido sube más lento que la página, como la Tesis (--pisa de 0 a 1, por JS) */
 @media (min-width:961px){
   /* se pinea arriba de todo (top 0): con un top mayor, al quedar fija se separaba de Filosofía y por el hueco de arriba se veía el hero */
   .pisa .cita{position:sticky;top:0}
-  /* va sobre el contenido (frase y nubes), no sobre la sección: si se achicara el fondo amarillo se verían los bordes */
-  .pisa .cita figure,.pisa .cita .nube{scale:calc(1 - var(--pisa,0) * .07);opacity:calc(1 - var(--pisa,0) * .45);filter:blur(calc(var(--pisa,0) * 8px))}
-  .pisa .cita figure{transform-origin:50% 40%}
-  /* y además sube con parallax: la frase más rápido que las nubes, así se separan en profundidad */
-  .pisa .cita figure{translate:0 calc(var(--pisa,0) * -120px)}
-  .pisa .cita .nube{translate:0 calc(var(--pisa,0) * -60px)}
-  /* la nube de adelante va espejada (scale -1 1): el achique tiene que mantener el espejo */
-  .pisa .cita .nube.izq{scale:calc(-1 * (1 - var(--pisa,0) * .07)) calc(1 - var(--pisa,0) * .07)}
+  /* parallax sobre el contenido, no sobre la sección: la frase sube más que las nubes, así se separan en profundidad */
+  .pisa .cita figure{translate:0 calc(var(--pisa,0) * -140px)}
+  .pisa .cita .nube{translate:0 calc(var(--pisa,0) * -70px)}
   /* los pilares tienen que ser al menos tan altos como la cita (760): si no, al soltarse el pin le queda una franja de cielo a la vista arriba */
   .pisa .areas{height:790px}
 }
@@ -689,12 +682,8 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   /* subiendo: la foto escondida espera arriba y barre hacia abajo */
   .reparto .retratos[data-dir=atras] img:not(.on):not(.prev){clip-path:polygon(0% -18%,100% 0%,100% 0%,0% -18%)}
   .reparto .retratos img.prev{z-index:1;scale:1;clip-path:polygon(0% -18%,100% 0%,100% 118%,0% 100%);transition:none}
-  /* parallax: el cuadro sube apenas a lo largo de toda la sección (--pp, de -.5 a .5) y, adentro, la foto activa se desliza
-     mientras su persona pasa por el centro (--par, de -.5 a .5). Las fotos van con un poco de zoom para que el corrimiento no muestre bordes */
-  .reparto .retratos{translate:0 calc(-46% + var(--pp,0) * -50px)}
-  .reparto .retratos img{translate:0 calc(var(--par,0) * 26px)}
-  .reparto .retratos img{scale:1.17}
-  .reparto .retratos img.on,.reparto .retratos img.prev{scale:1.09}
+  /* parallax: el cuadro entero (el holder) va subiendo a lo largo de toda la sección (--pp, de -.5 a .5); las fotos adentro no se mueven */
+  .reparto .retratos{translate:0 calc(-46% + var(--pp,0) * -160px)}
   .reparto .lado{position:absolute;left:740px;right:120px;top:0;bottom:0;z-index:2}
   /* ventana de la lista: alta, con los bordes fundidos; la lista se mueve adentro (JS) y el nombre activo queda en la línea del centro */
   .reparto .ventana{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;
@@ -1783,7 +1772,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
       const n=li.length,p=Math.min(.999,Math.max(0,-r.top/tot)),i=Math.floor(p*(n+2))-1;
       /* la lista corre con el scroll: llega desde abajo, pasa cada nombre por la línea del centro y se va por arriba */
       const q=p*(n+2)-.5;ol.style.translate='0 '+(-q*li[0].offsetHeight).toFixed(1)+'px';
-      box.style.setProperty('--pp',(p-.5).toFixed(4));if(i>=0&&i<n&&im[i])im[i].style.setProperty('--par',(p*(n+2)-1-i-.5).toFixed(4));
+      box.style.setProperty('--pp',(p-.5).toFixed(4));
       if(i===cur)return;const venia=cur;cur=i;
       li.forEach((e,k)=>e.classList.toggle('on',k===i));
       box.classList.toggle('fuera',i<0||i>=n);if(i<0||i>=n)return;
@@ -1866,10 +1855,13 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     medir();addEventListener('resize',medir);sync()})();
 
   /* ---------- parallax ---------- */
-  const para=[[$('.cita .bg'),.08],[$('.contacto .hojitas'),.07,40],[$('.cita .nube.atras'),.07,40],[$('.proceso .jacaranda-atras'),.07,40]].filter(p=>p[0]);
-  const mover=()=>{for(const [el,f,tope] of para){const r=el.parentElement.getBoundingClientRect();
+  const para=[[$('.cita .bg'),.08],[$('.contacto .hojitas'),.07,40],[$('.cita .nube.atras'),.07,[140,40],$('.pisa')],[$('.proceso .jacaranda-atras'),.07,40]].filter(p=>p[0]);
+  /* ref: contra qué se mide (por defecto el padre). Los pájaros de la cita se miden contra .pisa: con la cita pineada su caja
+     queda quieta y el parallax se cortaba. tope [arriba,abajo]: hacia arriba pueden ir más lejos, el borde de arriba no se despega */
+  const mover=()=>{for(const [el,f,tope,ref] of para){const r=(ref||el.parentElement).getBoundingClientRect();
     if(r.bottom<-200||r.top>innerHeight+200)continue;
-    let y=-(r.top+r.height/2-innerHeight/2)*f;if(tope)y=Math.max(-tope,Math.min(tope,y));
+    const h=ref?el.parentElement.offsetHeight:r.height;
+    let y=-(r.top+h/2-innerHeight/2)*f;if(tope){const[ar,ab]=Array.isArray(tope)?tope:[tope,tope];y=Math.max(-ar,Math.min(ab,y))}
     el.style.transform=`translate3d(0,${y.toFixed(1)}px,0)`}};
   if(!quieto){lenis?lenis.on('scroll',mover):addEventListener('scroll',mover,{passive:true});mover()}
 
