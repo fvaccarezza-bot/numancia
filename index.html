@@ -124,8 +124,8 @@ section{position:relative}
 /* texturas */
 /* secciones claras: grano de tinta que va de más a menos de izquierda a derecha, con máscara horizontal. El grano scrollea con la sección
    (fijo a la pantalla obligaba a repintar en cada cuadro); como es ruido, el empalme entre secciones no se nota */
-.objetivos,.filosofia,.areas,.mas,.equipo,.contacto{isolation:isolate}
-:is(.objetivos,.filosofia,.areas,.mas,.equipo,.contacto)::before{content:"";position:absolute;inset:0 calc(-1*var(--sangre));z-index:-1;pointer-events:none;
+.tesis,.objetivos,.filosofia,.areas,.mas,.equipo,.contacto{isolation:isolate}
+:is(.tesis,.objetivos,.filosofia,.areas,.mas,.equipo,.contacto)::before{content:"";position:absolute;inset:0 calc(-1*var(--sangre));z-index:-1;pointer-events:none;
   -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.5) 45%,transparent 90%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.5) 45%,transparent 90%);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .11 0 0 0 0 .1 0 0 0 .9 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size:260px 260px}
@@ -446,6 +446,16 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 .cita blockquote{left:70px;top:242px;width:1300px;text-align:center}
 .cita figcaption{left:0;right:0;top:508px;text-align:center;font:400 12px/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase}
 
+/* ---------- TESIS PINEADA (desktop) ----------
+   La Tesis va alineada a la derecha. Cuando llega arriba queda fija y los objetivos suben y la tapan, como la Tesis al hero;
+   mientras tanto el texto sube más lento que la página (parallax, --tapa de 0 a 1 por JS). El pin vive dentro de .tapa (tesis + objetivos) */
+@media (min-width:961px){
+  .tapa .tesis{position:sticky;top:0;z-index:2}
+  .tapa .objetivos{z-index:3}
+  .tapa .tesis .copy{left:auto;right:120px;transform:translateY(-50%);text-align:right;translate:0 calc(var(--tapa,0) * -140px)}
+  .tapa .tesis h2{margin:24px 0 0 auto}
+  .tapa .tesis p{margin:12px 0 0 auto}
+}
 /* ---------- CITA PINEADA (desktop) ----------
    La cita se queda fija arriba de la pantalla y los pilares suben y la tapan.
    El pin vive dentro de .pisa (cita + pilares): cuando los pilares terminan de pasar, la cita se va con ellos.
@@ -456,6 +466,9 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   /* va sobre el contenido (frase y nubes), no sobre la sección: si se achicara el fondo amarillo se verían los bordes */
   .pisa .cita figure,.pisa .cita .nube{scale:calc(1 - var(--pisa,0) * .07);opacity:calc(1 - var(--pisa,0) * .45);filter:blur(calc(var(--pisa,0) * 8px))}
   .pisa .cita figure{transform-origin:50% 40%}
+  /* y además sube con parallax: la frase más rápido que las nubes, así se separan en profundidad */
+  .pisa .cita figure{translate:0 calc(var(--pisa,0) * -120px)}
+  .pisa .cita .nube{translate:0 calc(var(--pisa,0) * -60px)}
   /* la nube de adelante va espejada (scale -1 1): el achique tiene que mantener el espejo */
   .pisa .cita .nube.izq{scale:calc(-1 * (1 - var(--pisa,0) * .07)) calc(1 - var(--pisa,0) * .07)}
   /* los pilares tienen que ser al menos tan altos como la cita (760): si no, al soltarse el pin le queda una franja de cielo a la vista arriba */
@@ -510,8 +523,10 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   .mas .marco{position:sticky;top:0;height:calc(100vh / var(--z))}
   .mas .marco .tag{top:calc(50% - 400px)}
   .mas .marco h2{top:calc(50% - 330px)}
-  /* el título se va de costado junto con la tira (--corre lo pone el JS; transform y no translate, que lo usa el reveal) */
-  .mas .marco>.tag,.mas .marco>h2{transform:translateX(var(--corre,0px))}
+  /* el título se va de costado junto con la tira (--corre-t lo pone el JS, a 0.7 de la velocidad de la tira: va más lento pero igual sale antes de que termine; transform y no translate, que lo usa el reveal) */
+  .mas .marco>h2{transform:translateX(var(--corre-t,0px))}
+  /* el tag va a una tercera velocidad, más lenta que el título (0.45 de la tira) */
+  .mas .marco>.tag{transform:translateX(var(--corre-tag,0px))}
   /* grano: en vez del de la sección (que con el pin se deslizaba en vertical), uno propio del marco fijo,
      que se corre en horizontal con la tira */
   section.mas::before{display:none}
@@ -674,6 +689,12 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   /* subiendo: la foto escondida espera arriba y barre hacia abajo */
   .reparto .retratos[data-dir=atras] img:not(.on):not(.prev){clip-path:polygon(0% -18%,100% 0%,100% 0%,0% -18%)}
   .reparto .retratos img.prev{z-index:1;scale:1;clip-path:polygon(0% -18%,100% 0%,100% 118%,0% 100%);transition:none}
+  /* parallax: el cuadro sube apenas a lo largo de toda la sección (--pp, de -.5 a .5) y, adentro, la foto activa se desliza
+     mientras su persona pasa por el centro (--par, de -.5 a .5). Las fotos van con un poco de zoom para que el corrimiento no muestre bordes */
+  .reparto .retratos{translate:0 calc(-46% + var(--pp,0) * -50px)}
+  .reparto .retratos img{translate:0 calc(var(--par,0) * 26px)}
+  .reparto .retratos img{scale:1.17}
+  .reparto .retratos img.on,.reparto .retratos img.prev{scale:1.09}
   .reparto .lado{position:absolute;left:740px;right:120px;top:0;bottom:0;z-index:2}
   /* ventana de la lista: alta, con los bordes fundidos; la lista se mueve adentro (JS) y el nombre activo queda en la línea del centro */
   .reparto .ventana{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;
@@ -816,6 +837,21 @@ html.js:not(.letras) .loader .cuenta{opacity:0}
 .loader .pie{position:absolute;left:48px;right:48px;bottom:44px;display:flex;justify-content:space-between;align-items:flex-end}
 .loader .cuenta{font-family:var(--display);font-weight:400;font-stretch:100%;font-size:44px;line-height:.92;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff}
 .loader .cuenta small{font-size:1em;margin-left:.04em;color:inherit}
+/* ventana (desktop): el loader se funde con multiply sobre la página, que ya está armada debajo: lo oscuro tapa y lo blanco deja ver.
+   Las letras van en blanco puro, así son ventanas al paisaje del hero (las capas amarilla y violeta quedan como un tinte arriba de cada letra).
+   Al 100, la palabra crece desde el palo derecho de la a del medio (--ox/--oy, y --dx/--dy lo llevan al centro de la pantalla; los pone el JS) hasta que la pantalla es todo ventana: se entra al hero por las letras */
+.loader.ventana{mix-blend-mode:multiply;background:#0b0b0a;clip-path:none;transition:none}
+.loader.ventana .marca{color:#fff;transform-origin:var(--ox,50%) var(--oy,50%);transition:scale 1.4s cubic-bezier(.7,0,.15,1),translate 1.4s cubic-bezier(.65,0,.35,1)}
+.loader.ventana.fuera{clip-path:none}
+.loader.ventana:not(.tinte) .marca span{text-shadow:none}
+.loader.tinte{background:transparent;mix-blend-mode:screen;z-index:101;pointer-events:none}
+.loader.tinte .marca{color:#000}
+/* en el loader ventana las capas van planas: amarilla en el medio y violeta atrás */
+.loader.tinte .marca span{text-shadow:0 calc(var(--p,0)*-.032em) 0 var(--amarillo),0 calc(var(--p,0)*-.064em) 0 var(--violeta)}
+.loader.tinte:not(.ventana){display:none}
+.loader.ventana.fuera .marca{scale:90;translate:calc(-50% + var(--dx,0px)) calc(-50% + var(--dy,0px))}
+.loader.ventana .pie,.loader.ventana .barra{transition:opacity .35s}
+.loader.ventana.fuera .pie,.loader.ventana.fuera .barra{opacity:0}
 .loader .barra{position:absolute;left:0;bottom:0;width:100%;height:8px;background:var(--amarillo);transform-origin:0 50%;scale:var(--p,0) 1}
 
 /* ---------- REVEAL AL SCROLL ---------- */
@@ -933,7 +969,7 @@ html:not(.cargando) .hero .c4{animation-delay:.45s}
   /* cómputo: usa los valores base (50 / 100 / 420) y sube 350px */
   .hero .escena[data-escena=computo] .c2{--y:-300px}
   .hero .escena[data-escena=computo] .c3{--y:-250px}
-  .hero .escena[data-escena=computo] .c4{--y:180px}
+  .hero .escena[data-escena=computo] .c4{--y:250px}
 }
 /* ultrawide (21:9, más ancho que 2.4:1): valores propios por escena. Con 2:1 entraba también un 1920×1080 con la barra del navegador */
 @media (min-aspect-ratio:12/5){
@@ -1254,6 +1290,9 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   </div>
   <div class="barra" id="barra"></div>
 </div>
+<!-- tinte del loader ventana: la misma marca en negro con las capas amarilla y violeta, en screen arriba del loader.
+     Lo negro no cambia nada (las letras siguen siendo ventana) y las capas quedan con su color plano, sin el paisaje -->
+<div class="loader tinte" aria-hidden="true"><div class="marca"><span style="--i:0">n</span><span style="--i:1">u</span><span style="--i:2">m</span><span style="--i:3">a</span><span style="--i:4">n</span><span style="--i:5">c</span><span style="--i:6">i</span><span style="--i:7">a</span></div></div>
 <div class="page">
 
 <!-- MENÚ LATERAL -->
@@ -1285,18 +1324,18 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 <!-- HERO -->
 <section class="hero" id="top">
   <div class="escenas" role="group" aria-label="Cambiar el paisaje">
-    <button type="button" class="activa" data-escena="mineria" data-tag="Minería con menos impacto · Latinoamérica" aria-pressed="true">Minería</button>
+    <button type="button" class="activa" data-escena="computo" data-tag="Cómputo que acelera la ciencia · Latinoamérica" aria-pressed="true">Cómputo</button>
     <button type="button" data-escena="longevidad" data-tag="Vivir más y mejor · Latinoamérica" aria-pressed="false">Longevidad</button>
     <button type="button" data-escena="mar" data-tag="Pesca y acuicultura más eficientes · Latinoamérica" aria-pressed="false">Pesca</button>
     <button type="button" data-escena="agro" data-tag="Del campo a la industria · Latinoamérica" aria-pressed="false">Agro</button>
-    <button type="button" data-escena="computo" data-tag="Cómputo que acelera la ciencia · Latinoamérica" aria-pressed="false">Cómputo</button>
+    <button type="button" data-escena="mineria" data-tag="Minería con menos impacto · Latinoamérica" aria-pressed="false">Minería</button>
   </div>
   <div class="paisaje" aria-hidden="true">
-    <div class="escena activa" data-escena="mineria">
-      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/mineria-1.webp"><img class="capa c1" src="img/hero/mineria-1.webp" alt=""></picture>
-      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/mineria-2.webp"><img class="capa c2" src="img/hero/mineria-2.webp" alt=""></picture>
-      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/mineria-3.webp"><img class="capa c3" src="img/hero/mineria-3.webp" alt=""></picture>
-      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/mineria-4.webp"><img class="capa c4" src="img/hero/mineria-4.webp" alt=""></picture>
+    <div class="escena activa" data-escena="computo">
+      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/computo-1.webp"><img class="capa c1" src="img/hero/computo-1.webp" alt=""></picture>
+      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/computo-2.webp"><img class="capa c2" src="img/hero/computo-2.webp" alt=""></picture>
+      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/computo-3.webp"><img class="capa c3" src="img/hero/computo-3.webp" alt=""></picture>
+      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/computo-4.webp"><img class="capa c4" src="img/hero/computo-4.webp" alt=""></picture>
     </div>
     <div class="escena" data-escena="longevidad">
       <picture><source media="(max-width:960px)" srcset="img/hero/mobile/longevidad-1.webp"><img class="capa c1" src="img/hero/longevidad-1.webp" alt=""></picture>
@@ -1316,11 +1355,11 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
       <picture><source media="(max-width:960px)" srcset="img/hero/mobile/agro-3.webp"><img class="capa c3" src="img/hero/agro-3.webp" alt=""></picture>
       <picture><source media="(max-width:960px)" srcset="img/hero/mobile/agro-4.webp"><img class="capa c4" src="img/hero/agro-4.webp" alt=""></picture>
     </div>
-    <div class="escena" data-escena="computo">
-      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/computo-1.webp"><img class="capa c1" src="img/hero/computo-1.webp" alt=""></picture>
-      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/computo-2.webp"><img class="capa c2" src="img/hero/computo-2.webp" alt=""></picture>
-      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/computo-3.webp"><img class="capa c3" src="img/hero/computo-3.webp" alt=""></picture>
-      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/computo-4.webp"><img class="capa c4" src="img/hero/computo-4.webp" alt=""></picture>
+    <div class="escena" data-escena="mineria">
+      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/mineria-1.webp"><img class="capa c1" src="img/hero/mineria-1.webp" alt=""></picture>
+      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/mineria-2.webp"><img class="capa c2" src="img/hero/mineria-2.webp" alt=""></picture>
+      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/mineria-3.webp"><img class="capa c3" src="img/hero/mineria-3.webp" alt=""></picture>
+      <picture><source media="(max-width:960px)" srcset="img/hero/mobile/mineria-4.webp"><img class="capa c4" src="img/hero/mineria-4.webp" alt=""></picture>
     </div>
     <canvas class="hero-polvo"></canvas>
   </div>
@@ -1345,10 +1384,12 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 <!-- LA TESIS -->
 <div class="viaje-espacio" aria-hidden="true"></div>
 <div class="abanico" aria-hidden="true"><i></i><i></i></div>
+<!-- .tapa: la Tesis queda fija arriba y los objetivos suben y la tapan (desktop) -->
+<div class="tapa">
 <section class="tesis bleed" id="fondo">
   <div class="abs copy">
     <span class="tag"><b>#1</b>· La tesis</span>
-    <h2 class="display d80">La ciencia está. <br>Falta el <span class="mark">camino al mercado.</span></h2>
+    <h2 class="display d80">La ciencia está. <br>Falta el camino <br><span class="mark">al mercado.</span></h2>
     <p class="body18">En Latinoamérica hay ciencia de nivel mundial que no llega al mercado. Lo que falta es capital paciente, estructura empresarial, conexión con la industria y una red de especialistas para cada desafío legal, regulatorio y comercial. Numancia construye ese camino.</p>
   </div>
 </section>
@@ -1399,6 +1440,8 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     <span class="tag et" style="left:105px;top:230px;--r:-1.2deg"><b>00</b>· Capital inicial</span><span class="tag et" style="left:352.5px;top:207.5px;--r:1deg"><b>01</b>· Hito</span><span class="tag et" style="left:600px;top:185px;--r:-0.8deg"><b>02</b>· Hito</span><span class="tag et" style="left:847.5px;top:162.5px;--r:1.3deg"><b>03</b>· Hito</span><span class="tag et" style="left:1095px;top:140px;--r:-1deg"><b>04</b>· Objetivo</span>
   </div>
 </section>
+
+</div>
 
 <!-- FILOSOFÍA -->
 <section class="filosofia bleed" id="como-decidimos">
@@ -1469,14 +1512,14 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   <span class="tag abs"><b>#5</b>· Qué sumamos</span>
   <h2 class="abs display d64">Más allá <span class="mark">del capital.</span></h2>
   <div class="grilla">
-    <div><span>01</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-1.png" alt=""></div><h3 class="display d24">Consejo científico</h3><p class="body16">Expertos que validan y guían la ciencia.</p></div>
-    <div><span>02</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-2.png" alt=""></div><h3 class="display d24">Red industrial</h3><p class="body16">Acceso a socios, clientes y potenciales licenciatarios.</p></div>
-    <div><span>03</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-3.png" alt=""></div><h3 class="display d24">Desarrollo de proceso y escalado</h3><p class="body16">Pasar del laboratorio a producción.</p></div>
-    <div><span>04</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-4.png" alt=""></div><h3 class="display d24">Calidad y camino regulatorio</h3><p class="body16">BPM, ISO, trazabilidad y aprobaciones.</p></div>
-    <div><span>05</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-5.png" alt=""></div><h3 class="display d24">Propiedad intelectual</h3><p class="body16">Estrategia de patentes y libertad de operación.</p></div>
-    <div><span>06</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-6.png" alt=""></div><h3 class="display d24">Estructura corporativa y legal</h3><p class="body16">Gobierno, acuerdos y due diligence.</p></div>
-    <div><span>07</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-7.png" alt=""></div><h3 class="display d24">Acceso a capital</h3><p class="body16">Conexión con inversores y financiamiento no dilutivo.</p></div>
-    <div><span>08</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-8.png" alt=""></div><h3 class="display d24">Talento</h3><p class="body16">Equipo técnico y de gestión.</p></div>
+    <div><span>01</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-1.webp" alt=""></div><h3 class="display d24">Consejo científico</h3><p class="body16">Expertos que validan y guían la ciencia.</p></div>
+    <div><span>02</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-2.webp" alt=""></div><h3 class="display d24">Red industrial</h3><p class="body16">Acceso a socios, clientes y potenciales licenciatarios.</p></div>
+    <div><span>03</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-3.webp" alt=""></div><h3 class="display d24">Proceso y escalado</h3><p class="body16">Pasar del laboratorio a producción.</p></div>
+    <div><span>04</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-4.webp" alt=""></div><h3 class="display d24">Calidad y camino regulatorio</h3><p class="body16">BPM, ISO, trazabilidad y aprobaciones.</p></div>
+    <div><span>05</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-5.webp" alt=""></div><h3 class="display d24">Propiedad intelectual</h3><p class="body16">Estrategia de patentes y libertad de operación.</p></div>
+    <div><span>06</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-6.webp" alt=""></div><h3 class="display d24">Estructura corporativa y legal</h3><p class="body16">Gobierno, acuerdos y due diligence.</p></div>
+    <div><span>07</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-7.webp" alt=""></div><h3 class="display d24">Acceso a capital</h3><p class="body16">Conexión con inversores y financiamiento no dilutivo.</p></div>
+    <div><span>08</span><div class="ilu-marco"><img class="ilu-img" src="img/sumamos-8.webp" alt=""></div><h3 class="display d24">Talento</h3><p class="body16">Equipo técnico y de gestión.</p></div>
   </div>
   </div>
 </section>
@@ -1641,6 +1684,26 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     const cortar=e=>{if(!document.documentElement.matches('.cargando,.abierto')){lenis.stop();lenis.start()}};
     addEventListener('keydown',cortar);addEventListener('pointerdown',cortar);
   }
+  /* ---------- imán entre secciones (desktop con Lenis): el scroll es libre, pero si al soltarlo quedaste a mitad de camino
+     entre dos bloques (hay un borde de sección a la vista), después de un momento termina el movimiento en el sentido en que venías.
+     Leyendo dentro de una sección larga (o en las pineadas), sin bordes a la vista, no hace nada ---------- */
+  if(lenis&&!quieto){let t=0,imantando=false,apretado=false;
+    const tope=el=>{const s=getComputedStyle(el).position==="sticky"?el.parentElement:el;return s.getBoundingClientRect().top+lenis.animatedScroll};
+    const puntos=()=>[0,...$("body section:not(.hero):not([hidden]):not(.pie-links),footer").map(tope)];
+    /* al soltar: si hay un borde entre secciones a la vista, se completa el movimiento en el sentido en que venías.
+       Bajando: la sección de abajo sube hasta arriba (salvo que apenas asome, en el último 20%: ahí vuelve la de arriba).
+       Subiendo: la de arriba baja hasta que su final toca el pie de la pantalla (salvo que el borde esté en el primer 20%) */
+    let ultimoY=0,dir=1;
+    const imantar=()=>{if(imantando||apretado||document.documentElement.matches(".cargando,.abierto"))return;
+      const y=lenis.animatedScroll,vh=innerHeight,max=document.documentElement.scrollHeight-vh;
+      const bs=puntos().filter(p=>p>y+4&&p<y+vh-4);if(!bs.length)return;
+      const b=bs.reduce((a,p)=>Math.abs(p-y-vh/2)<Math.abs(a-y-vh/2)?p:a),pos=(b-y)/vh;
+      let to=dir>0?(pos<.8?b:b-vh):(pos>.2?b-vh:b);to=Math.max(0,Math.min(max,to));if(Math.abs(to-y)<4)return;
+      imantando=true;lenis.scrollTo(to,{duration:.9,easing:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,onComplete:()=>{imantando=false}})};
+    lenis.on("scroll",()=>{if(imantando)return;const y=lenis.animatedScroll;if(Math.abs(y-ultimoY)>1){dir=y>ultimoY?1:-1;ultimoY=y}clearTimeout(t);t=setTimeout(imantar,450)});
+    addEventListener("pointerdown",()=>{apretado=true;clearTimeout(t)});addEventListener("pointerup",()=>{apretado=false});
+    /* si el usuario vuelve a mover la rueda durante el imán, el imán se suelta */
+    addEventListener("wheel",()=>{if(imantando){imantando=false}},{passive:true})}
   /* #top apunta al hero, que es sticky: el ancla calcula su posición actual (no el 0) y no se mueve.
      Los links a #top van directo al principio */
   document.addEventListener('click',e=>{const l=e.target.closest('a[href="#top"]');if(!l)return;e.preventDefault();e.stopPropagation();
@@ -1677,15 +1740,32 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   /* ---------- tira lateral de "Más allá" (desktop): la sección mide una pantalla + el largo que le sobra a la tira;
      el scroll vertical dentro de ese tramo se traduce en corrimiento horizontal ---------- */
   (()=>{const sec=$('section.mas'),marco=sec&&sec.querySelector('.marco'),tira=sec&&sec.querySelector('.grilla');if(!tira)return;let dist=0;
-    const medir=()=>{if(innerWidth<=960){sec.style.height='';tira.style.translate='';marco.style.removeProperty('--corre');marco.style.scale='';marco.style.opacity='';marco.style.filter='';dist=0;return}
+    const medir=()=>{if(innerWidth<=960){sec.style.height='';tira.style.translate='';marco.style.removeProperty('--corre');marco.style.removeProperty('--corre-t');marco.style.removeProperty('--corre-tag');marco.style.scale='';marco.style.opacity='';marco.style.filter='';dist=0;return}
       /* alto: pantalla fija + tira (con 120px de respiro a cada lado) + una pantalla más en la que Proceso sube y la pisa */
       dist=Math.max(0,tira.offsetWidth-1248);sec.style.height='calc(200vh / var(--z) + '+(dist+240)+'px)';mover()};
     const mover=()=>{if(!dist)return;const r=sec.getBoundingClientRect(),h=marco.getBoundingClientRect().height,tot=r.height-h;if(tot<=0)return;
       const hL=marco.offsetHeight,largo=dist+240,y=Math.min(1,Math.max(0,-r.top/tot))*(largo+hL);
-      const k=Math.min(1,Math.max(0,(y-120)/dist));tira.style.translate=(-k*dist).toFixed(1)+'px 0';marco.style.setProperty('--corre',(-k*dist).toFixed(1)+'px');
+      const k=Math.min(1,Math.max(0,(y-120)/dist)),c0=Math.min(1,Math.max(0,(y-largo)/hL));
+      /* mientras Proceso la pisa, las tarjetas además suben apenas (parallax: van más lento que lo que las tapa) */
+      tira.style.translate=(-k*dist).toFixed(1)+'px '+(-c0*90).toFixed(1)+'px';marco.style.setProperty('--corre',(-k*dist).toFixed(1)+'px');marco.style.setProperty('--corre-t',(-k*dist*.7).toFixed(1)+'px');marco.style.setProperty('--corre-tag',(-k*dist*.45).toFixed(1)+'px');
       /* tramo final: mientras Proceso la tapa, lo que queda fijo se achica apenas y se apaga */
       const c=Math.min(1,Math.max(0,(y-largo)/hL));marco.style.scale=(1-c*.07).toFixed(4);marco.style.opacity=(1-c*.45).toFixed(3);marco.style.filter=c>0?'blur('+(c*8).toFixed(2)+'px)':''};
-    addEventListener('scroll',mover,{passive:true});addEventListener('resize',medir);addEventListener('load',medir);medir()})();
+    /* cascada: mientras la tira corre, las tarjetas se separan como autos que arrancan en fila. La que va adelante (según el sentido)
+       se mueve primero y cada una de las que siguen se atrasa un poco más; al frenar se vuelven a juntar. s = atraso entre vecinas */
+    const cards=[...tira.children];let prevX=null,s=0,ancla=0,raf=0;
+    const cascada=()=>{raf=0;const x=parseFloat(tira.style.translate)||0,v=prevX===null?0:x-prevX;prevX=x;
+      const obj=Math.min(28,Math.abs(v)*1.4);s+=(obj-s)*.12;
+      if(Math.abs(v)>.3){const c0=Math.max(0,Math.ceil((-x-96)/400)),c1=Math.min(cards.length-1,Math.floor((1344-x)/400)-1);ancla=v<0?c0:c1}
+      if(s<.05&&obj<.05){s=0;prevX=null;cards.forEach(c=>c.style.left='');return}
+      cards.forEach((c,i)=>c.style.left=(s*(i-ancla)).toFixed(1)+'px');raf=requestAnimationFrame(cascada)};
+    const empujar=()=>{if(!quieto&&dist&&!raf)raf=requestAnimationFrame(cascada)};
+    addEventListener('scroll',()=>{mover();empujar()},{passive:true});addEventListener('resize',medir);addEventListener('load',medir);medir()})();
+
+  /* ---------- tesis pineada (desktop): --tapa = cuánto la taparon los objetivos (0 a 1) ---------- */
+  (()=>{const t=$('.tapa .tesis'),o=$('.tapa .objetivos');if(!t||!o)return;
+    const upd=()=>{if(innerWidth<=960){t.style.removeProperty('--tapa');return}
+      const a=o.getBoundingClientRect(),c=t.getBoundingClientRect(),v=Math.min(1,Math.max(0,(c.bottom-a.top)/c.height));t.style.setProperty('--tapa',v.toFixed(3))};
+    addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})();
 
   /* ---------- cita pineada (desktop): --pisa = cuánto taparon los pilares (0 a 1) ---------- */
   (()=>{const cita=$('.pisa .cita'),areas=$('.pisa .areas');if(!cita||!areas)return;
@@ -1703,6 +1783,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
       const n=li.length,p=Math.min(.999,Math.max(0,-r.top/tot)),i=Math.floor(p*(n+2))-1;
       /* la lista corre con el scroll: llega desde abajo, pasa cada nombre por la línea del centro y se va por arriba */
       const q=p*(n+2)-.5;ol.style.translate='0 '+(-q*li[0].offsetHeight).toFixed(1)+'px';
+      box.style.setProperty('--pp',(p-.5).toFixed(4));if(i>=0&&i<n&&im[i])im[i].style.setProperty('--par',(p*(n+2)-1-i-.5).toFixed(4));
       if(i===cur)return;const venia=cur;cur=i;
       li.forEach((e,k)=>e.classList.toggle('on',k===i));
       box.classList.toggle('fuera',i<0||i>=n);if(i<0||i>=n)return;
@@ -1760,14 +1841,14 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     const pintarSprite=()=>{const c=col.map(Math.round).join(',');if(c===colPintado)return;colPintado=c;sx.clearRect(0,0,64,64);
       const g=sx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba('+c+',1)');g.addColorStop(.18,'rgba('+c+',.55)');g.addColorStop(.45,'rgba('+c+',.14)');g.addColorStop(1,'rgba('+c+',0)');
       sx.fillStyle=g;sx.fillRect(0,0,64,64)};
-    const r=(a,b)=>a+Math.random()*(b-a);let col=[...TONOS.mineria],sube=1,motas=[];
+    const r=(a,b)=>a+Math.random()*(b-a);let col=[...TONOS.computo],sube=1,motas=[];
     const nueva=(m={},al=true)=>Object.assign(m,{x:r(0,1),y:r(0,1.02),z:r(.25,1),vy:r(.004,.012),vx:r(-.003,.003),
       f:r(0,6.28),w:r(.25,.8),vida:r(9,18),edad:al?r(0,9):0,a:r(.3,.75),bokeh:Math.random()<.08});
     const medir=()=>{const d=Math.min(2,devicePixelRatio||1),b=cv.getBoundingClientRect();W=b.width;H=b.height;
       cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);
       const N=Math.round(Math.min(150,W*H/12000));while(motas.length<N)motas.push(nueva());motas.length=N};
     const cuadro=t=>{const dt=Math.min(.05,(t-(t0||t))/1000);t0=t;cx.clearRect(0,0,W,H);
-      const esc=hero.querySelector('.escena.activa'),k=esc&&esc.dataset.escena,obj=TONOS[k]||TONOS.mineria;
+      const esc=hero.querySelector('.escena.activa'),k=esc&&esc.dataset.escena,obj=TONOS[k]||TONOS.computo;
       for(let i=0;i<3;i++)col[i]+=(obj[i]-col[i])*Math.min(1,dt*1.5);sube+=((SUBE[k]||1)-sube)*Math.min(1,dt*1.5);
       const dsy=scrollY-sy;sy=scrollY;
       /* cada mota es un sprite de luz difusa (degradé radial, sin borde) que se suma a lo de atrás: brilla, no tapa */
@@ -1963,6 +2044,8 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 
   /* ---------- loader ---------- */
   const loader=$('#loader'),cuenta=$('#cuenta');
+  const tinte=$('.loader.tinte');
+  if(!quieto&&matchMedia('(min-width:961px)').matches){loader.classList.add('ventana');tinte.classList.add('ventana')}else tinte.remove();
   const MIN=quieto?400:2200,t0=performance.now();
   const imgs=$$('.page img:not([loading=lazy])');let listas=0,fuentes=0;
   const sumar=()=>listas++;
@@ -1973,12 +2056,22 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
     const real=(listas+fuentes)/(imgs.length+1),tiempo=Math.min(1,(t-t0)/MIN);
     const meta=Math.min(real,tiempo*(2-tiempo))*100,forzar=t-t0>9000;
     visto+=((forzar?100:meta)-visto)*.12;if(meta>=100||forzar)visto=Math.max(visto,Math.min(100,visto+1.2));
-    cuenta.textContent=String(Math.floor(visto)).padStart(3,'0');loader.style.setProperty('--p',visto/100);
+    cuenta.textContent=String(Math.floor(visto)).padStart(3,'0');loader.style.setProperty('--p',visto/100);tinte.style.setProperty('--p',visto/100);
     if(visto>=99.9)salir();else requestAnimationFrame(tick);
   };
   const salir=()=>{
-    cuenta.textContent='100';loader.style.setProperty('--p',1);
+    cuenta.textContent='100';loader.style.setProperty('--p',1);tinte.style.setProperty('--p',1);
     setTimeout(()=>{
+      if(loader.classList.contains('ventana')){
+        /* el zoom sale del palo derecho de la a del medio, y mientras crece ese punto
+           se corre al centro de la pantalla: el foco termina en el medio. Medidas sin zoom de página, en el sistema de la marca */
+        const m=loader.querySelector('.marca'),n=m.children[3],ox=n.offsetLeft+n.offsetWidth*.8,oy=n.offsetTop+n.offsetHeight*.6;
+        m.style.setProperty('--ox',ox+'px');m.style.setProperty('--oy',oy+'px');
+        const mt=tinte.querySelector('.marca');for(const e of [m,mt]){e.style.setProperty('--ox',ox+'px');e.style.setProperty('--oy',oy+'px');
+          e.style.setProperty('--dx',(m.offsetWidth/2-ox)+'px');e.style.setProperty('--dy',(m.offsetHeight/2-oy+loader.offsetHeight*.04)+'px')}
+        tinte.classList.add('fuera');
+        m.addEventListener('transitionend',e=>{if(e.target===m&&e.propertyName==='scale'){loader.remove();tinte.remove()}});
+        setTimeout(()=>{loader.remove();tinte.remove()},2200)}
       loader.classList.add('fuera');document.documentElement.classList.remove('cargando');setTimeout(()=>document.documentElement.classList.add('titulo-listo'),2800);document.querySelector('meta[name=theme-color]')?.remove();lenis?.start();
       setTimeout(()=>$$('.rv').forEach(el=>io.observe(el)),280);
       loader.addEventListener('transitionend',e=>{if(e.target===loader)loader.remove()});
