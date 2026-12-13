@@ -156,7 +156,7 @@ html.ancha .riel{padding:0 56px}
 /* pantallas anchas: el hero conserva la composición de antes del zoom. Los corrimientos en px de las capas (--y, --ry) y el tramo extra
    de 400px se dividen por --z, así miden lo mismo en pantalla que sin zoom; el parallax (--sy, --sz) ya viene en px de la página */
 html.ancha .hero{--alto:calc(max(calc(100vh / var(--z)),calc((calc(100vw / var(--z)) - 15px / var(--z))/1.5)) + 400px / var(--z))}
-html.ancha .hero .capa{translate:0 calc((var(--y,0px) + var(--ry,0px) + var(--uw,0px)) / var(--z) + var(--sy,0px)*var(--k,0) + var(--sz,0px)*(var(--k,0) - 1))}
+html.ancha .hero .capa{translate:calc(var(--mx,0px)*var(--mk,0)) calc((var(--y,0px) + var(--ry,0px) + var(--uw,0px)) / var(--z) + var(--sy,0px)*var(--k,0) + var(--sz,0px)*(var(--k,0) - 1) + var(--my,0px)*var(--mk,0))}
 .abierto .riel-menu span:nth-child(1){translate:0 4.5px;rotate:45deg}
 .abierto .riel-menu span:nth-child(2){width:28px;translate:0 -4.5px;rotate:-45deg}
 /* menú a pantalla completa debajo de la barra; entra desde la derecha, del lado del botón */
@@ -401,6 +401,8 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* hover (ya armadas): la isla crece apenas, su rótulo se marca en violeta y su punto se agranda; la sombra se achica como si subiera */
 @media (hover:hover){
   .hitos-v.listo .isla{transition:scale .5s cubic-bezier(.3,1.6,.5,1),translate .5s cubic-bezier(.2,.8,.3,1),filter .4s;cursor:default}
+  /* el objetivo crece sin rebote: con el elástico parecía que la diana volvía a sacudirse */
+  .hitos-v.listo .isla.obj{transition:scale .5s var(--ease),translate .5s cubic-bezier(.2,.8,.3,1),filter .4s}
   .hitos-v .isla.foco{--h:1.08;z-index:9;filter:drop-shadow(0 10px 14px rgba(29,29,27,.16)) brightness(1.04)}
   .hitos-v.listo .sombra{transition:scale .5s cubic-bezier(.3,1.6,.5,1),opacity .4s}
   .hitos-v .sombra.foco{scale:.8;opacity:.7}
@@ -656,11 +658,15 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   section.equipo:not(.hero):not(.pie-links){height:calc(560vh / var(--z));background-color:var(--tinta);
     box-shadow:calc(-1*var(--sangre)) 0 0 var(--tinta),var(--sangre) 0 0 var(--tinta)}
   section.equipo .tarjetas{display:none}
-  /* el cuadro fijo lleva el violeta y entra como un párpado que se abre: una lente en punta, de borde a borde, que crece desde
-     una línea en el medio hasta cubrir todo (--ojo de 0 a 1, por JS, mientras la sección sube hasta quedar fija) */
+  /* el cuadro fijo lleva el violeta y entra como el relleno de los botones: una cúpula curva que sube desde abajo y se va
+     aplanando hasta cubrir todo (--ojo de 0 a 1, por JS, mientras la sección sube hasta quedar fija).
+     Es un rectángulo que sube desde el pie (de borde a borde, con la sangre) con las esquinas de arriba redondeadas en media elipse,
+     como el ::before de .btn; la curva se achica (1 - ojo²) hasta quedar recto justo cuando llega arriba, así nunca lo corta el borde de la caja */
   .reparto{position:sticky;top:0;height:calc(100vh / var(--z));overflow:visible clip;background-color:var(--violeta);
     box-shadow:calc(-1*var(--sangre)) 0 0 var(--violeta),var(--sangre) 0 0 var(--violeta);
-    clip-path:polygon(-60% 50%,50% calc(50% - var(--ojo,1) * 160%),160% 50%,50% calc(50% + var(--ojo,1) * 160%))}
+    clip-path:inset(calc((1 - var(--ojo,1)) * 100%) calc(-1*var(--sangre)) 0 round calc(50% + var(--sangre)) calc(50% + var(--sangre)) 0 0 / var(--ojo-r) var(--ojo-r) 0 0);
+    /* alto de la curva en % de la caja (los % del round se miden contra la caja, no contra el rectángulo): nunca pasa el alto del rectángulo */
+    --ojo-r:calc(var(--ojo,1) * (1 - var(--ojo,1) * var(--ojo,1)) * 100%)}
   .equipo .reparto .tag{left:120px;top:96px}
   /* el h2 queda para lectores de pantalla: la frase grande lo reemplaza a la vista */
   .equipo .reparto h2{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -668,20 +674,23 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
     font-family:var(--display);font-weight:800;font-stretch:100%;font-size:clamp(96px,calc(16.5vh / var(--z)),150px);line-height:.78;letter-spacing:-.03em;color:var(--tinta)}
   .reparto .retratos{display:block;position:absolute;left:300px;top:50%;translate:0 -46%;width:300px;aspect-ratio:4/5;z-index:1;background:var(--tinta);/* detrás de la frase: rompe la grilla pero la frase se lee entera */
     box-shadow:0 2px 4px rgba(28,28,26,.25),0 24px 48px -16px rgba(28,28,26,.45)}
-  /* cambio de foto: la nueva entra con un barrido de abajo hacia arriba con el borde en diagonal, por encima de la anterior,
-     que queda quieta debajo (.prev) hasta que la tapa. Al subir, la foto nueva se asienta de un leve zoom */
+  /* cambio de foto: la nueva entra como el relleno de los botones, una cúpula que sube desde abajo y se aplana al llegar arriba,
+     por encima de la anterior, que queda quieta debajo (.prev) hasta que la tapa. Al subir, la foto nueva se asienta de un leve zoom.
+     Escondida: rectángulo de alto 40% colgando debajo del cuadro, con el borde de arriba en media elipse (los % del round son del cuadro) */
   .reparto .retratos{overflow:hidden}
   .reparto .retratos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;scale:1.08;
-    clip-path:polygon(0% 100%,100% 118%,100% 118%,0% 100%);
+    clip-path:inset(100% 0 -40% 0 round 50% 50% 0 0 / 40% 40% 0 0);
     transition:clip-path .95s cubic-bezier(.76,0,.24,1),scale 1.4s cubic-bezier(.16,1,.3,1)}
-  .reparto .retratos img.on{z-index:2;scale:1;clip-path:polygon(0% -18%,100% 0%,100% 118%,0% 100%)}
-  /* tramo vacío del final: el cuadro entero de la foto se va con un barrido hacia arriba y queda la frase sola
-     (el recorte es más grande que el cuadro para no cortar su sombra) */
-  .reparto .retratos{clip-path:polygon(-20% -20%,120% -20%,120% 130%,-20% 130%);transition:clip-path .95s cubic-bezier(.76,0,.24,1)}
-  .reparto .retratos.fuera{clip-path:polygon(-20% -20%,120% -38%,120% -38%,-20% -20%)}
-  /* subiendo: la foto escondida espera arriba y barre hacia abajo */
-  .reparto .retratos[data-dir=atras] img:not(.on):not(.prev){clip-path:polygon(0% -18%,100% 0%,100% 0%,0% -18%)}
-  .reparto .retratos img.prev{z-index:1;scale:1;clip-path:polygon(0% -18%,100% 0%,100% 118%,0% 100%);transition:none}
+  .reparto .retratos img.on{z-index:2;scale:1;clip-path:inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0)}
+  /* tramos vacíos: el cuadro entero aparece y se va con la misma cúpula que las fotos, siempre en el sentido del scroll.
+     Antes de la primera persona (.antes) espera abajo y sube; después de la última (.fuera sola) se va por arriba.
+     El recorte es más grande que el cuadro para no cortar su sombra (70% = media del ancho del recorte, así la curva es una sola) */
+  .reparto .retratos{clip-path:inset(-20% -20% -30% -20% round 0 0 0 0 / 0 0 0 0);transition:clip-path .95s cubic-bezier(.76,0,.24,1)}
+  .reparto .retratos.fuera{clip-path:inset(-20% -20% 120% -20% round 0 0 70% 70% / 0 0 30% 30%)}
+  .reparto .retratos.fuera.antes{clip-path:inset(120% -20% -30% -20% round 70% 70% 0 0 / 30% 30% 0 0)}
+  /* subiendo: la foto escondida espera arriba y baja con la cúpula para abajo */
+  .reparto .retratos[data-dir=atras] img:not(.on):not(.prev){clip-path:inset(-40% 0 100% 0 round 0 0 50% 50% / 0 0 40% 40%)}
+  .reparto .retratos img.prev{z-index:1;scale:1;clip-path:inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0);transition:none}
   /* parallax: el cuadro entero (el holder) va subiendo a lo largo de toda la sección (--pp, de -.5 a .5); las fotos adentro no se mueven */
   .reparto .retratos{translate:0 calc(-46% + var(--pp,0) * -160px)}
   .reparto .lado{position:absolute;left:740px;right:120px;top:0;bottom:0;z-index:2}
@@ -884,15 +893,22 @@ html.js:not(.letras) .loader .cuenta{opacity:0}
 /* las 4 capas en el mismo lugar: ancho exacto de la pantalla, a su proporción, apoyadas abajo, sin parallax.
    Para acomodar cada una: --y (positivo baja, negativo sube) y --p (cuánto se mueve al bajar; 0 = quieta) */
 .hero .capa{position:absolute;left:0;bottom:0;width:100%;height:auto;max-width:none;will-change:translate;
-  translate:0 calc(var(--y,0px) + var(--ry,0px) + var(--sy,0px)*var(--k,0) + var(--sz,0px)*(var(--k,0) - 1))}
+  translate:calc(var(--mx,0px)*var(--mk,0)) calc(var(--y,0px) + var(--ry,0px) + var(--sy,0px)*var(--k,0) + var(--sz,0px)*(var(--k,0) - 1) + var(--my,0px)*var(--mk,0))}
 .hero .c1{--y:-690px;--k:.9;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 78%,transparent)}
 .hero .c2{--y:50px;--k:.62}
 .hero .c3{--y:100px;--k:.3}
 .hero .c4{--y:420px;--k:-.12}
 /* leve zoom con el parallax: mientras se scrollea el hero (--zp de 0 a 1), cada capa se agranda apenas, más cuanto más cerca está
    (cielo 2%, frente 8%), anclada abajo. --sx es el espejo de las escenas que van dadas vuelta (longevidad): el zoom lo respeta */
-.hero .capa{transform-origin:50% 100%;scale:calc(var(--sx,1) * (1 + var(--zp,0) * var(--zk,0))) calc(1 + var(--zp,0) * var(--zk,0))}
+.hero .capa{transform-origin:50% 100%;scale:calc(var(--sx,1) * (1 + var(--zp,0) * var(--zk,0) + var(--mz,0))) calc(1 + var(--zp,0) * var(--zk,0) + var(--mz,0))}
 .hero .c1{--zk:.02}.hero .c2{--zk:.04}.hero .c3{--zk:.06}.hero .c4{--zk:.08}
+/* imán (todas las escenas): las capas siguen apenas al mouse, como el fondo de pantalla del iPhone al inclinarlo.
+   --mx/--my (JS, hasta ±14px, suavizado) por --mk: el frente es el que más se mueve, hacia el mouse; el cielo va un poco al revés,
+   así se separan en profundidad. --mz agranda cada capa lo justo para que el corrimiento no deje ver los bordes */
+.hero .escena .c1{--mk:-.3;--mz:.006}
+.hero .escena .c2{--mk:.25;--mz:.005}
+.hero .escena .c3{--mk:.55;--mz:.011}
+.hero .escena .c4{--mk:1;--mz:.02}
 
 /* la Tesis sube y se solapa sobre el pie del paisaje: así no se ve dónde termina cada capa */
 
@@ -1552,7 +1568,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   <span class="tag abs"><b>#8</b>· Equipo</span>
   <h2 class="abs display d64">Quiénes hacen <br><span class="mark">Numancia.</span></h2>
   <p class="lema" aria-hidden="true">Buena<br>ciencia<br>merece<br>buenos<br>equipos.</p>
-  <div class="retratos fuera" aria-hidden="true"><img class="on" src="img/equipo-1.jpg" width="640" height="800" alt=""><img src="img/equipo-2.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-3.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-4.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-5.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-6.jpg" width="640" height="800" alt="" loading="lazy"></div>
+  <div class="retratos fuera antes" aria-hidden="true"><img class="on" src="img/equipo-1.jpg" width="640" height="800" alt=""><img src="img/equipo-2.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-3.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-4.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-5.jpg" width="640" height="800" alt="" loading="lazy"><img src="img/equipo-6.jpg" width="640" height="800" alt="" loading="lazy"></div>
   <div class="lado">
   <div class="ventana">
   <ol class="nombres">
@@ -1775,7 +1791,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
       box.style.setProperty('--pp',(p-.5).toFixed(4));
       if(i===cur)return;const venia=cur;cur=i;
       li.forEach((e,k)=>e.classList.toggle('on',k===i));
-      box.classList.toggle('fuera',i<0||i>=n);if(i<0||i>=n)return;
+      box.classList.toggle('fuera',i<0||i>=n);box.classList.toggle('antes',i<0);if(i<0||i>=n)return;
       /* volviendo de un tramo vacío: si la foto de esa persona ya está puesta, solo vuelve el cuadro */
       if((venia>=n||venia<0)&&im[i]&&im[i].classList.contains('on'))return;
       /* la que estaba queda debajo (.prev) y la nueva barre por encima. La nueva se reinicia escondida sin transición
@@ -2057,7 +2073,13 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
       if(loader.classList.contains('ventana')){
         /* el zoom sale del palo derecho de la a del medio, y mientras crece ese punto
            se corre al centro de la pantalla: el foco termina en el medio. Medidas sin zoom de página, en el sistema de la marca */
-        const m=loader.querySelector('.marca'),n=m.children[3],ox=n.offsetLeft+n.offsetWidth*.8,oy=n.offsetTop+n.offsetHeight*.6;
+        const m=loader.querySelector('.marca'),n=m.children[3],ox=n.offsetLeft+n.offsetWidth*.8;
+        /* alto: el centro real del dibujo de la a (mitad entre la panza y el techo de la letra), medido con canvas sobre la tipografía.
+           Si no se puede medir, cae al 60% de la caja */
+        let oy=n.offsetTop+n.offsetHeight*.6;
+        try{const cs=getComputedStyle(n),c=document.createElement('canvas').getContext('2d');
+          c.font=cs.font||`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const t=c.measureText(n.textContent.trim()||'a'),fa=t.fontBoundingBoxAscent,fd=t.fontBoundingBoxDescent;
+          if(fa>0&&t.actualBoundingBoxAscent>0){const base=n.offsetTop+(n.offsetHeight-fa-fd)/2+fa;oy=base-(t.actualBoundingBoxAscent-t.actualBoundingBoxDescent)/2}}catch(e){}
         m.style.setProperty('--ox',ox+'px');m.style.setProperty('--oy',oy+'px');
         const mt=tinte.querySelector('.marca');for(const e of [m,mt]){e.style.setProperty('--ox',ox+'px');e.style.setProperty('--oy',oy+'px');
           e.style.setProperty('--dx',(m.offsetWidth/2-ox)+'px');e.style.setProperty('--dy',(m.offsetHeight/2-oy+loader.offsetHeight*.04)+'px')}
@@ -2073,6 +2095,16 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
 })();
 </script>
 <script>
+  /* ---------- imán del hero: el mouse corre apenas las capas (ver --mk en el CSS). Solo con mouse, sin movimiento reducido;
+     el valor se suaviza en cada cuadro y el bucle se apaga solo cuando llega a destino ---------- */
+  (()=>{const hero=document.querySelector('.hero'),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('anim');
+    if(!hero||quieto||!matchMedia('(pointer:fine)').matches)return;const M=14;let tx=0,ty=0,x=0,y=0,raf=0;
+    const paso=()=>{x+=(tx-x)*.06;y+=(ty-y)*.06;hero.style.setProperty('--mx',x.toFixed(2)+'px');hero.style.setProperty('--my',y.toFixed(2)+'px');
+      raf=Math.abs(tx-x)+Math.abs(ty-y)>.02?requestAnimationFrame(paso):0};
+    const ir=(a,b)=>{tx=a;ty=b;if(!raf)raf=requestAnimationFrame(paso)};
+    hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ir((e.clientX/innerWidth-.5)*2*M,(e.clientY/innerHeight-.5)*2*M)});
+    hero.addEventListener('pointerleave',()=>ir(0,0))})();
+
   /* index2: --sy = scroll aplicado al parallax. Se actualiza en el mismo cuadro en que Lenis mueve la página
      (con el evento scroll nativo llegaba un cuadro tarde y el cielo vibraba). El texto se oculta cuando ya quedó tapado */
   (()=>{const hero=document.querySelector('.hero'),copia=hero&&hero.querySelector('.copy');if(!copia)return;
