@@ -297,14 +297,14 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
 /* dos filas con la misma grilla que "Más allá": sin borde exterior, filetes finos solo entre celdas y de alto completo */
 .objetivos .filas{left:96px;top:140px;width:1248px}
 /* filetes en una capa propia (no son bordes de las filas): quedan quietos y la fila que se levanta pasa por encima.
-   Columnas: 1248 - 444 - 194 = 610, así que las verticales van en 610 y 1054; la horizontal entre filas en 220 */
+   Columnas: número 194 a la izquierda, 610 de texto y 444 de lista, así que las verticales van en 194 y 804; la horizontal entre filas en 220 */
 .objetivos .filas::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(90deg,transparent 609.5px,rgba(29,29,27,.12) 609.5px,rgba(29,29,27,.12) 610.5px,transparent 610.5px,transparent 1053.5px,rgba(29,29,27,.12) 1053.5px,rgba(29,29,27,.12) 1054.5px,transparent 1054.5px),
+  background:linear-gradient(90deg,transparent 193.5px,rgba(29,29,27,.12) 193.5px,rgba(29,29,27,.12) 194.5px,transparent 194.5px,transparent 803.5px,rgba(29,29,27,.12) 803.5px,rgba(29,29,27,.12) 804.5px,transparent 804.5px),
     linear-gradient(transparent 219.5px,rgba(29,29,27,.12) 219.5px,rgba(29,29,27,.12) 220.5px,transparent 220.5px)}
-.objetivos .fila{display:grid;grid-template-columns:1fr 444px 194px;height:220px}
+.objetivos .fila{display:grid;grid-template-columns:194px 1fr 444px;height:220px}
 .objetivos .fila>*{padding:0 24px;display:flex;flex-direction:column;justify-content:center}
-.objetivos .fila>*+*{padding-left:32px;border-left:1px solid transparent;transition:border-color .7s var(--ease)}
-.objetivos .fila>.num{padding-left:22px}
+.objetivos .fila>:not(.num){padding-left:32px;border-left:1px solid transparent;transition:border-color .7s var(--ease)}
+.objetivos .fila>.num{order:-1;padding-left:24px}
 .objetivos .num{font-size:112px;line-height:.8;letter-spacing:-.04em;align-items:flex-start;text-align:left}
 /* ilustración pintada (Figma) arriba del número */
 .objetivos .fila.a .num{color:var(--agua)}
@@ -325,7 +325,7 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   .objetivos .filas>.fila:hover{z-index:2;background-color:var(--papel);transform:perspective(1600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.008);
     box-shadow:-6px -6px 16px rgba(255,255,255,.85),8px 12px 28px rgba(29,29,27,.11),2px 3px 6px rgba(29,29,27,.06),
       inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(29,29,27,.06)}
-  .objetivos .filas>.fila:hover>*+*{border-left-color:rgba(29,29,27,.12)}
+  .objetivos .filas>.fila:hover>:not(.num){border-left-color:rgba(29,29,27,.12)}
 }
 .objetivos .ilu{position:relative;align-items:center}
 .objetivos .ilu img{position:relative;width:132px}
@@ -1182,7 +1182,7 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
   .objetivos .fila{grid-template-columns:1fr;height:auto;padding:28px 0;border-top:1px solid rgba(29,29,27,.12)}
   /* sin filete arriba de la primera fila: ya la separa la etiqueta de la sección */
   .objetivos .fila:first-child{border-top:0}
-  .objetivos .fila>*,.objetivos .fila>*+*,.objetivos .fila>.num{padding:0;border:0}
+  .objetivos .fila>*,.objetivos .fila>:not(.num),.objetivos .fila>.num{padding:0;border:0}
   .objetivos .num{order:-1;font-size:72px;margin-bottom:16px}
   .objetivos .txt h3{white-space:normal}
   .objetivos .fila ul{margin-top:20px}
@@ -2184,9 +2184,13 @@ html:not(.abierto) .riel.sobre-hero .riel-cta,html.abierto .riel-cta{opacity:0;t
       el.addEventListener("mousemove",e=>{if(!v.classList.contains("listo"))return;const b=el.getBoundingClientRect();
         el.style.setProperty("--mx",((e.clientX-b.left-b.width/2)/b.width*16).toFixed(1)+"px");el.style.setProperty("--my",((e.clientY-b.top-b.height/2)/b.height*12).toFixed(1)+"px")});
       el.addEventListener("mouseleave",()=>{g.forEach(x=>x.classList.remove("foco"));el.style.removeProperty("--mx");el.style.removeProperty("--my")})});
+    /* hover en el objetivo: repite el flechazo (saca y vuelve a poner las clases; el reflow reinicia transición y animaciones) */
+    {const o=islas[4];let ocup=false;o.addEventListener("mouseenter",()=>{if(!v.classList.contains("listo")||ocup)return;ocup=true;
+      o.classList.remove("pum","tira","clavada");void o.offsetWidth;o.classList.add("pum","tira");setTimeout(()=>ocup=false,1200)})}
     const DUR=1700;
     const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();const t0=performance.now();
-      (function paso(t){const p=cl((t-t0)/DUR);f(p);if(p<1)requestAnimationFrame(paso)})(t0)},{threshold:.35});
+      (function paso(t){const p=cl((t-t0)/DUR);f(p);if(p<1)requestAnimationFrame(paso)})(t0)},{rootMargin:"0px 0px -45% 0px",threshold:0});
+    /* arranca cuando el borde de arriba del bloque pasa el 55% de la pantalla (antes: con 35% visible, muy temprano) */
     io.observe(v)})();
 </script>
 <div class="barra-scroll" aria-hidden="true"></div>
