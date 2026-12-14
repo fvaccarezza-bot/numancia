@@ -658,15 +658,23 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   section.equipo:not(.hero):not(.pie-links){height:calc(560vh / var(--z));background-color:var(--tinta);
     box-shadow:calc(-1*var(--sangre)) 0 0 var(--tinta),var(--sangre) 0 0 var(--tinta)}
   section.equipo .tarjetas{display:none}
-  /* el cuadro fijo lleva el violeta y entra como el relleno de los botones: una cúpula curva que sube desde abajo y se va
+  /* el cuadro fijo lleva el papel y entra como el relleno de los botones: una cúpula curva que sube desde abajo y se va
      aplanando hasta cubrir todo (--ojo de 0 a 1, por JS, mientras la sección sube hasta quedar fija).
      Es un rectángulo que sube desde el pie (de borde a borde, con la sangre) con las esquinas de arriba redondeadas en media elipse,
      como el ::before de .btn; la curva se achica (1 - ojo²) hasta quedar recto justo cuando llega arriba, así nunca lo corta el borde de la caja */
-  .reparto{position:sticky;top:0;height:calc(100vh / var(--z));overflow:visible clip;background-color:var(--violeta);
-    box-shadow:calc(-1*var(--sangre)) 0 0 var(--violeta),var(--sangre) 0 0 var(--violeta);
+  .reparto{position:sticky;top:0;height:calc(100vh / var(--z));overflow:visible clip;background-color:var(--papel);
+    box-shadow:calc(-1*var(--sangre)) 0 0 var(--papel),var(--sangre) 0 0 var(--papel);
     clip-path:inset(calc((1 - var(--ojo,1)) * 100%) calc(-1*var(--sangre)) 0 round calc(50% + var(--sangre)) calc(50% + var(--sangre)) 0 0 / var(--ojo-r) var(--ojo-r) 0 0);
     /* alto de la curva en % de la caja (los % del round se miden contra la caja, no contra el rectángulo): nunca pasa el alto del rectángulo */
     --ojo-r:calc(var(--ojo,1) * (1 - var(--ojo,1) * var(--ojo,1)) * 100%)}
+  /* al final de la sección el borde de abajo del cuadro cae en medio píxel (zoom) y se mezclaba con el negro de atrás: una línea gris.
+     Una tira de papel detrás del cuadro, en el pie de la sección, tapa ese negro */
+  section.equipo::after{content:"";position:absolute;left:calc(-1*var(--sangre));right:calc(-1*var(--sangre));bottom:0;height:4px;background:var(--papel);z-index:-1;pointer-events:none}
+  /* el mismo grano de las secciones claras, encima del papel del cuadro */
+  .reparto::before{content:"";position:absolute;inset:0 calc(-1*var(--sangre));z-index:-1;pointer-events:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.5) 45%,transparent 90%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.5) 45%,transparent 90%);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .11 0 0 0 0 .1 0 0 0 .9 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size:260px 260px}
   .equipo .reparto .tag{left:120px;top:96px}
   /* el h2 queda para lectores de pantalla: la frase grande lo reemplaza a la vista */
   .equipo .reparto h2{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -700,8 +708,8 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   .reparto .nombres{position:absolute;left:0;right:0;top:50%}
   .reparto .nombres{display:block;list-style:none}
   .reparto .nombres li{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:9px 0}
-  .reparto .nombres li{color:rgba(250,248,243,.4);transition:color .5s var(--ease)}
-  .reparto .nombres li.on{color:var(--papel)}
+  .reparto .nombres li{color:rgba(29,29,27,.3);transition:color .5s var(--ease)}
+  .reparto .nombres li.on{color:var(--tinta)}
   /* el nombre encendido se corre apenas a la derecha; el rol queda en su lugar */
   .reparto .nombres b{transition:translate .6s var(--ease)}
   .reparto .nombres li.on b{translate:10px 0}
@@ -710,9 +718,9 @@ html:not(.cargando) .riel{animation:baja-barra .9s cubic-bezier(.16,1,.3,1) 1.3s
   /* comité, asesores y alianzas: debajo de la lista, en tres columnas finas */
   /* grupos fijos abajo de la columna, fuera de la ventana que se mueve */
   .equipo .lado .grupos{position:absolute;left:0;right:0;top:auto;bottom:64px;width:auto;margin:0;grid-template-columns:repeat(3,1fr);gap:20px}
-  .equipo .lado .grupos>div{border-top-color:rgba(250,248,243,.25)}
-  .equipo .lado .grupos h3{color:rgba(250,248,243,.6)}
-  .equipo .lado .grupos p{width:auto;font-size:14px;color:var(--papel)}
+  .equipo .lado .grupos>div{border-top-color:rgba(29,29,27,.12)}
+  .equipo .lado .grupos h3{color:rgba(29,29,27,.6)}
+  .equipo .lado .grupos p{width:auto;font-size:14px;color:var(--tinta)}
 }
 .equipo{height:780px;overflow:visible clip}
 .equipo .tag{left:120px;top:175px}
